@@ -57,12 +57,21 @@ jobs:
       # write is only exercised by the update-snapshots path, which
       # pushes regenerated baselines back to the PR branch.
       contents: write
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
 
+      - uses: docker/setup-buildx-action@v3
+
       - name: Build pinned image
-        run: docker build -f Dockerfile.visual -t solitaire-visual .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.visual
+          load: true
+          tags: solitaire-visual:latest
+          cache-from: type=gha,scope=visual
+          cache-to: type=gha,mode=max,scope=visual
 
       - name: Capture screenshots
         run: docker run --rm -v "$PWD:/work" solitaire-visual
