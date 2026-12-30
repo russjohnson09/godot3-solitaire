@@ -26,13 +26,12 @@ High-level implementation notes for the collection described in
 ## Architecture
 
 One project, one scene tree. `main.tscn`/`main.gd` (the
-`run/main_scene`) is a thin launcher that picks the klondike board:
-`klondike/board.tscn` on desktop, `klondike/board_android.tscn` on
-Android - the variant's root just instances `board.tscn`; the board
-script adapts its UI for touch hosts itself. There is no
-game-select menu - Klondike is the only game -
-and the board's "Menu" button routes back through `main.tscn` to
-re-launch the right variant (Android Back quits at the top level).
+`run/main_scene`) is a thin launcher that hands off to the klondike
+board: `klondike/board.tscn` on every target - one scene for all
+of them; the board script adapts its UI for touch hosts itself.
+There is no game-select menu - Klondike is the only game -
+and the board's "Menu" button routes back through `main.tscn`
+(Android Back quits at the top level).
 Each game is wired to its core via
 `solitaire_godot3.gdnlib` + `NativeScript` sub-resources; the staged
 `.so`/`.dll` libraries live in `bin/` (copied by `./build.sh`).

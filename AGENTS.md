@@ -189,14 +189,17 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   (`./build.sh` copies it from the `rust/` workspace; Android ABIs
   go under `bin/android/`, 32-bit ARM under `bin/arm32/`).
 - **Entry point**: `main.tscn`/`main.gd` is a thin launcher that
-  picks `klondike/board.tscn` on desktop and
-  `klondike/board_android.tscn` on Android (the variant scene's
-  root just instances board.tscn - touch UI/safe area adapt in
-  board.gd via `_is_touch_ui()`/`_apply_safe_area()`); the board's
-  "Menu" button and Esc-exit route back through it, while Android
-  Back quits at the top level. There is no game-select menu -
-  Klondike is the only game, and Android is the primary deploy
-  target (see `docs/technical/deploy_targets/`).
+  hands off to `klondike/board.tscn` on every target - one board
+  scene for all of them; touch UI/safe area adapt in board.gd via
+  `_is_touch_ui()`/`_apply_safe_area()`. The board's "Menu" button
+  and Esc-exit route back through it, while Android Back quits at
+  the top level. There is no game-select menu - Klondike is the
+  only game, and Android is the primary deploy target (see
+  `docs/technical/deploy_targets/`).
+- **Screen-size previews**: `KLONDIKE_WINDOW` (`gamehat` = 480x320,
+  `phone`, `phone-tall`, or `WxH`) sizes the window from `main.gd`;
+  `KLONDIKE_TOUCH_UI=1` forces the touch layout and
+  `KLONDIKE_SAFE_INSETS=l,t,r,b` fakes notch insets (board.gd).
 - **Fonts**: Godot 3 has no `font_size` theme item - sizes live in
   `DynamicFont` resources under `fonts/` (`lato_regular_*`,
   `lato_bold_*`, `imfell_*` per size), referenced by the theme and

@@ -7,10 +7,10 @@ safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
 
 ## What the project already does for Android
 
-- `main.gd` routes to `klondike/board_android.tscn` on
-  `OS.get_name() == "Android"` - a scene whose root instances
-  `board.tscn`, so Android runs the same board code (the variant is
-  the seam for future phone-specific layout).
+- `main.gd` routes to `klondike/board.tscn` on every target - one
+  scene for all of them, and the board script adapts for
+  `OS.get_name() == "Android"` itself (touch scaling, safe-area
+  insets, Back-quits-at-top-level).
 - `board.gd` scales the top bar and overlay panels via
   `_apply_touch_ui()` (TOUCH_FONT_SCALE/TOUCH_TAP_MIN) when
   `_is_touch_ui()` is true, and insets the layout for notches and
@@ -140,6 +140,22 @@ The export embeds the staged `.so` per ABI under `lib/<abi>/` -
 `unzip -l` the APK to confirm both are present. Verify the signer
 with `apksigner verify --print-certs` - should print
 `CN=klondike-solitaire` for release builds.
+
+## Screen-size preview (desktop)
+
+Preview the phone layout without a device; `KLONDIKE_WINDOW` sizes
+the window (`main.gd`), `KLONDIKE_TOUCH_UI=1` forces the touch
+layout, and `KLONDIKE_SAFE_INSETS=l,t,r,b` fakes notch/gesture-bar
+insets in canvas units:
+
+```bash
+KLONDIKE_WINDOW=phone KLONDIKE_TOUCH_UI=1 \
+  KLONDIKE_SAFE_INSETS=0,0,0,32 \
+  godot --path godot/solitaire_godot3
+```
+
+Presets: `gamehat` (480x320, the Pi 3B GAME HAT panel), `phone`
+(2400x1080), `phone-tall` (2340x1080), or a literal `WxH`.
 
 ## Constraints and risks
 

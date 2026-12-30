@@ -34,8 +34,6 @@ func _run() -> void:
 		yield(self, "idle_frame")
 
 	var expected := "res://klondike/board.tscn"
-	if OS.get_name() == "Android":
-		expected = "res://klondike/board_android.tscn"
 	_check(current_scene != null, "launcher produced a current scene")
 	if current_scene != null:
 		_check(current_scene.filename == expected,

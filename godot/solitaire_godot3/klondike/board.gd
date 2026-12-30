@@ -331,7 +331,8 @@ func _apply_safe_area() -> void:
 		return
 	var insets := [0.0, 0.0, 0.0, 0.0]
 	var os_name := OS.get_name()
-	if os_name == "Android" or os_name == "iOS":
+	if os_name == "Android" or os_name == "iOS" \
+			or not OS.get_environment("KLONDIKE_SAFE_INSETS").empty():
 		insets = _safe_area_insets()
 	content_vbox.margin_left = insets[0]
 	content_vbox.margin_top = insets[1]
@@ -349,7 +350,19 @@ func _apply_safe_area() -> void:
 ## Safe-area margins in canvas units, derived from the display's
 ## safe rect (screen px) through the viewport's final transform.
 ## Returns [left, top, right, bottom] (Godot 3 has no Vector4).
+## KLONDIKE_SAFE_INSETS="l,t,r,b" overrides the query for
+## notch/gesture-bar previews on desktop.
 func _safe_area_insets() -> Array:
+	var spec := OS.get_environment("KLONDIKE_SAFE_INSETS")
+	if not spec.empty():
+		var parts := spec.split(",")
+		if parts.size() == 4:
+			return [
+				max(0.0, parts[0].to_float()),
+				max(0.0, parts[1].to_float()),
+				max(0.0, parts[2].to_float()),
+				max(0.0, parts[3].to_float()),
+			]
 	var safe := Rect2(OS.get_window_safe_area())
 	if safe.size.x <= 0.0 or safe.size.y <= 0.0:
 		return [0.0, 0.0, 0.0, 0.0]
@@ -365,11 +378,13 @@ func _safe_area_insets() -> Array:
 
 ## Touch UI detection: handheld OSes plus any host with a
 ## touchscreen get the grown menu controls (the OS-name check
-## mirrors _apply_safe_area).
+## mirrors _apply_safe_area). KLONDIKE_TOUCH_UI=1 forces it for
+## screen-size previews on desktop (see main.gd's KLONDIKE_WINDOW).
 func _is_touch_ui() -> bool:
 	var os_name := OS.get_name()
 	return os_name == "Android" or os_name == "iOS" \
-		or OS.has_touchscreen_ui_hint()
+		or OS.has_touchscreen_ui_hint() \
+		or OS.get_environment("KLONDIKE_TOUCH_UI") == "1"
 
 
 ## Grow the menu controls - the top bar and every overlay panel -
