@@ -7,7 +7,8 @@ extends Node
 ## Screen-size previews (dev, desktop): set KLONDIKE_WINDOW to a named
 ## preset or a literal "WxH" before launch -
 ##   KLONDIKE_WINDOW=gamehat   Pi 3B GAME HAT panel (480x320 at 2x)
-##   KLONDIKE_WINDOW=phone     20:9 phone, landscape (2400x1080 at 0.5x)
+##   KLONDIKE_WINDOW=phone     Moto G Stylus 5G (2024), landscape
+##                             (2400x1080 at 0.5x; the reference phone)
 ##   KLONDIKE_WINDOW=1920x800  any size, 1:1
 ## Each preset renders the device's REAL canvas size and lets Godot's
 ## screen stretch scale it to the window - the layout, fonts included,
@@ -21,7 +22,10 @@ const WINDOW_PRESETS = {
 	# the desktop window comfortable. Stretch "keep" preserves the
 	# ratio, so only scale changes between preview and device.
 	"gamehat": {"canvas": Vector2(480.0, 320.0), "scale": 2.0},
+	# The reference phone target (see ANDROID.MD): Moto G Stylus 5G
+	# (2024), 2400x1080, 20:9.
 	"phone": {"canvas": Vector2(2400.0, 1080.0), "scale": 0.5},
+	"moto-g-stylus": {"canvas": Vector2(2400.0, 1080.0), "scale": 0.5},
 	"phone-tall": {"canvas": Vector2(2340.0, 1080.0), "scale": 0.5},
 }
 

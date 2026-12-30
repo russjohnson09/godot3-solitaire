@@ -5,6 +5,11 @@ built for it (grown fonts, finger-sized tap targets, display
 safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
 `godot/solitaire_godot3/klondike/board.gd`).
 
+Reference phone: **Moto G Stylus 5G (2024)** - 2400x1080, 20:9,
+~395ppi, center hole-punch camera. The `phone` / `moto-g-stylus`
+screen-size preset is this device (see "Screen-size preview"
+below).
+
 ## What the project already does for Android
 
 - `main.gd` routes to `klondike/board.tscn` on every target - one
@@ -151,13 +156,22 @@ fakes notch/gesture-bar insets in canvas units
 
 ```bash
 ./scripts/run-at-size.sh phone --touch --insets 0,0,0,32
+# Moto G Stylus 5G (2024): camera band left + gesture bar bottom,
+# roughly 60px each at its 2400x1080 canvas (24dp at 2.5 density;
+# ~120px bottom with 3-button nav):
+./scripts/run-at-size.sh moto-g-stylus --touch --insets 60,0,0,60
 ```
 
 Presets render the device's REAL canvas, viewport-stretched so the
 preview is pixel-faithful: `gamehat` (480x320 at 2x, the Pi 3B
-GAME HAT panel), `phone` (2400x1080 at 0.5x), `phone-tall`
-(2340x1080 at 0.5x); `--scale N` overrides the scale, or pass a
-literal `WxH` for 1:1.
+GAME HAT panel), `phone` / `moto-g-stylus` (2400x1080 at 0.5x),
+`phone-tall` (2340x1080 at 0.5x); `--scale N` overrides the scale,
+or pass a literal `WxH` for 1:1.
+
+Phones do not publish cutout pixel sizes - Android exposes them per
+device at runtime (DisplayCutout / WindowInsets), which is what
+`OS.get_window_safe_area()` already reads; `--insets` is for
+previewing those values on desktop.
 
 ## Constraints and risks
 
@@ -173,8 +187,11 @@ literal `WxH` for 1:1.
 
 ## What to verify on a device
 
-- [ ] APK installs and launches; landscape lock holds; notch/gesture
-      bar don't cover the top bar or seed watermark
+On the reference phone (Moto G Stylus 5G 2024) where possible:
+
+- [ ] APK installs and launches; landscape lock holds; camera band
+      and gesture bar don't cover the top bar or either corner
+      watermark (compare with `--insets 60,0,0,60` preview)
 - [ ] Cards are sharp (mip level near draw size), no shimmering
       while dragging
 - [ ] Tap targets comfortable; drag-mode moves cards; pick/drop mode

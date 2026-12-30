@@ -7,13 +7,16 @@
 # then execs the Godot 3 binary on godot/solitaire_godot3.
 #
 # Presets:  gamehat    - Pi 3B GAME HAT panel: canvas 480x320, 2x
-#           phone      - 20:9 phone landscape: canvas 2400x1080, 0.5x
+#           phone      - reference phone (Moto G Stylus 5G 2024):
+#                        canvas 2400x1080, 0.5x; moto-g-stylus aliases it
 #           phone-tall - 19.5:9 phone landscape: canvas 2340x1080, 0.5x
 #
 # Usage:
 #   ./scripts/run-at-size.sh gamehat
 #   ./scripts/run-at-size.sh gamehat --scale 3
 #   ./scripts/run-at-size.sh phone --touch --insets 0,0,0,32
+#   ./scripts/run-at-size.sh moto-g-stylus --touch --insets 60,0,0,60
+#       (landscape camera band ~60px left + gesture bar ~60px bottom)
 #   ./scripts/run-at-size.sh 1920x800 -- <extra godot args>
 #
 # Binary: GODOT3 env var (same convention as test.sh), else the
@@ -24,7 +27,7 @@ size="${1:?usage: run-at-size.sh <gamehat|phone|phone-tall|WxH> [--scale N] [--t
 shift
 
 case "$size" in
-    gamehat|phone|phone-tall) KLONDIKE_WINDOW="$size" ;;
+    gamehat|phone|moto-g-stylus|phone-tall) KLONDIKE_WINDOW="$size" ;;
     *)
         case "$size" in
             *x*) KLONDIKE_WINDOW="$size" ;;
