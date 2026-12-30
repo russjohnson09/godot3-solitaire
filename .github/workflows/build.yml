@@ -248,18 +248,23 @@ jobs:
 
           echo "=== arm64 .so overwrites bin/ for the Pi arm64 preset ==="
           # bindgen drives the host libclang: give it the versioned
-          # target + the cross/multiarch include dirs or it picks up
-          # host headers and dies on missing bits/ headers.
+          # target + the cross-gcc's real include list (gcc -v prints
+          # the search dirs) or it picks up host headers and dies on
+          # missing bits/ headers.
+          arm64_includes="$(echo | aarch64-linux-gnu-gcc -E -Wp,-v -x c - 2>&1 \
+            | awk '/^ /{printf " -I%s", $1}')"
           (cd rust && \
-            BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-unknown-linux-gnu -I/usr/include/aarch64-linux-gnu -I/usr/aarch64-linux-gnu/include" \
+            BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-unknown-linux-gnu$arm64_includes" \
             cargo build --no-default-features \
             --target aarch64-unknown-linux-gnu)
           cp rust/target/aarch64-unknown-linux-gnu/debug/libsolitaire_godot3.so bin/
           xvfb-run -a godot --no-window --path . --export "Raspberry Pi (arm64)" dist/klondike-arm64
 
           echo "=== armv7 .so -> bin/arm32/ ==="
+          armv7_includes="$(echo | arm-linux-gnueabihf-gcc -E -Wp,-v -x c - 2>&1 \
+            | awk '/^ /{printf " -I%s", $1}')"
           (cd rust && \
-            BINDGEN_EXTRA_CLANG_ARGS="--target=armv7-unknown-linux-gnueabihf -I/usr/include/arm-linux-gnueabihf -I/usr/arm-linux-gnueabihf/include" \
+            BINDGEN_EXTRA_CLANG_ARGS="--target=armv7-unknown-linux-gnueabihf$armv7_includes" \
             cargo build --no-default-features \
             --target armv7-unknown-linux-gnueabihf)
           mkdir -p bin/arm32
