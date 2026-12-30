@@ -1,4 +1,6 @@
 #!/bin/sh
-# Pointer: the real script lives in rust/tools/ next to the other repo
-# tooling; this wrapper keeps the documented scripts/ path working.
-exec "$(dirname "$0")/../rust/tools/create-release-keystore.sh" "$@"
+# Pointer: repo tooling lives in rust/tools/ as Rust bins (scripts
+# default to Rust - see AGENTS.md); this wrapper just runs the tool.
+TOOLS_MANIFEST="$(cd "$(dirname "$0")/../rust/tools" && pwd)/Cargo.toml"
+exec cargo run --quiet --release --manifest-path "$TOOLS_MANIFEST" \
+    --bin create-release-keystore "$@"

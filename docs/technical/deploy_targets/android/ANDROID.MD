@@ -1,6 +1,6 @@
 # Android as the primary deploy target
 
-Primary target: **Android phones/tablets** — the board's touch UI is
+Primary target: **Android phones/tablets** - the board's touch UI is
 built for it (grown fonts, finger-sized tap targets, display
 safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
 `godot/solitaire_godot3/klondike/board.gd`).
@@ -8,7 +8,7 @@ safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
 ## What the project already does for Android
 
 - `main.gd` routes to `klondike/board_android.tscn` on
-  `OS.get_name() == "Android"` — a scene whose root instances
+  `OS.get_name() == "Android"` - a scene whose root instances
   `board.tscn`, so Android runs the same board code (the variant is
   the seam for future phone-specific layout).
 - `board.gd` scales the top bar and overlay panels via
@@ -17,12 +17,12 @@ safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
   gesture bars.
 - Back button: `ui_cancel` includes `KEY_BACK` (scancode 16777280),
   so Back closes an open panel and, at the board's top level, quits
-  the app — routing through `main.tscn` would just re-deal.
+  the app - routing through `main.tscn` would just re-deal.
 - `project.godot` locks `window/handheld/orientation="landscape"`;
   the preset also sets `screen/orientation=0` (landscape) and
   `screen/immersive_mode=true`.
 - Godot's touch-to-mouse emulation (on by default) feeds taps into
-  the board's `InputEventMouseButton` handlers — pick/drop and
+  the board's `InputEventMouseButton` handlers - pick/drop and
   drag-mode both work unmodified.
 
 ## Toolchain
@@ -40,8 +40,8 @@ safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
 ## Release signing
 
 **One key per project.** Sharing a single signing key across apps
-works — Android's install identity is package name + key, so any key
-can sign any app — but a dedicated key limits blast radius if it
+works - Android's install identity is package name + key, so any key
+can sign any app - but a dedicated key limits blast radius if it
 leaks, and lets this project be handed off without handing over the
 signing identity of every other app that key signs.
 
@@ -52,18 +52,35 @@ release export so the installed app can be updated:
 ./scripts/create-release-keystore.sh   # -> keystores/release.keystore
 ```
 
-(a thin wrapper for `rust/tools/create-release-keystore.sh`; set
-`RELEASE_KEY_ALIAS`/`RELEASE_KEY_PASSWORD` to run it
-non-interactively).
+(a wrapper for the `create-release-keystore` Rust bin in
+`rust/tools/`; set `RELEASE_KEY_ALIAS`/`RELEASE_KEY_PASSWORD` to run
+it non-interactively).
 
-- `keystores/` is **gitignored** and lives at repo root — outside
+- `keystores/` is **gitignored** and lives at repo root - outside
   `godot/` so it can never be bundled into an export.
-- The preset points at it relatively (`keystore/release =
-  "../../keystores/release.keystore"`) with `release_user` /
-  `release_password` filled in — the file is gitignored, so the
-  credentials stay local.
+- `export_presets.cfg` **is committed**, but all `keystore/*` fields
+  stay empty in the committed file - credentials are injected at
+  export time and must never be committed.
+- To export a signed release locally, fill the three fields in the
+  editor's Android preset (path `../../keystores/release.keystore`,
+  user `release`, the keystore password) or inject them before the
+  export - the same trick CI would use:
+
+  ```bash
+  PW=$(cat keystores/release-password.txt)
+  cd godot/solitaire_godot3
+  sed -i 's|^keystore/release=""|keystore/release="../../keystores/release.keystore"|;
+          s|^keystore/release_user=""|keystore/release_user="release"|;
+          s|^keystore/release_password=""|keystore/release_password="'"$PW"'"|' \
+      export_presets.cfg
+  godot --path . --export "Android" dist/klondike-release.apk
+  ```
+
+  Afterwards restore the fields to `""` before committing
+  (`git checkout -- export_presets.cfg`), or keep them filled locally
+  and never stage the file.
 - **Back up the keystore and its password together.** Losing either
-  means existing installs can never be updated — Android rejects an
+  means existing installs can never be updated - Android rejects an
   update signed by a different key.
 
 ## Build the GDNative library
@@ -73,7 +90,7 @@ non-interactively).
 ```
 
 This cross-compiles `solitaire_godot3` for `aarch64-linux-android`
-and `armv7-linux-androideabi` at `ANDROID_API` (default 21 — the
+and `armv7-linux-androideabi` at `ANDROID_API` (default 21 - the
 first API with 64-bit ABIs) and stages:
 
 ```
@@ -92,7 +109,7 @@ the build script guesses.
 
 ## Export preset settings
 
-`export_presets.cfg` is gitignored — create an Android preset in the
+`export_presets.cfg` is gitignored - create an Android preset in the
 editor (or copy one from another machine) with:
 
 | Field | Value |
@@ -105,24 +122,23 @@ editor (or copy one from another machine) with:
 | screen/orientation | 0 (landscape) |
 | screen/immersive_mode | true |
 | keystore/debug* | empty (editor-settings debug keystore signs it) |
-| keystore/release* | `../../keystores/release.keystore`, `release`, password — see "Release signing" |
+| keystore/release* | empty in the committed file - inject at export time, see "Release signing" |
 
 Then:
 
 ```bash
 godot --path godot/solitaire_godot3 --export-debug "Android" dist/klondike-debug.apk
-godot --path godot/solitaire_godot3 --export "Android" dist/klondike-release.apk
-adb install -r dist/klondike-release.apk
+adb install -r dist/klondike-debug.apk
 ```
 
-The export embeds the staged `.so` per ABI under `lib/<abi>/` —
+The export embeds the staged `.so` per ABI under `lib/<abi>/` -
 `unzip -l` the APK to confirm both are present. Verify the signer
-with `apksigner verify --print-certs` — should print
+with `apksigner verify --print-certs` - should print
 `CN=klondike-solitaire` for release builds.
 
 ## Constraints and risks
 
-- **armv7 is 32-bit** — fine here (tiny state), it only limits
+- **armv7 is 32-bit** - fine here (tiny state), it only limits
   future memory-heavy features on legacy phones.
 - **Texture memory** is sized for the Pi floor (see
   `raspberry_pi/`); card textures are mipmapped so high-DPI phones
