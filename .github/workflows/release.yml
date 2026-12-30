@@ -70,7 +70,12 @@ jobs:
         run: |
           set -euo pipefail
           ls -la dist/
-          gh release create "$TAG" dist/* \
+          # No checkout in this job: --repo tells gh which repo owns
+          # the release (otherwise it fails resolving a git remote).
+          # dist/klondike* is the five exports; the staged .so/.dll
+          # and .idsig sidecars are not release assets.
+          gh release create "$TAG" dist/klondike* \
+            --repo "${{ github.repository }}" \
             --title "$TAG" \
             --target "${{ github.sha }}" \
             --generate-notes
