@@ -79,7 +79,7 @@ jobs:
       - name: Build GDNative library (host)
         run: |
           cd godot/solitaire_godot3
-          NO_DEFAULT_FEATURES=1 ./build.sh
+          NO_DEFAULT_FEATURES=1 bash ./build.sh
 
       # .import/ isn't committed; the 3.x editor ignores -q and never
       # exits on its own, so timeout kills it (exit 124 is OK).
@@ -92,7 +92,7 @@ jobs:
       - name: Run smoke tests
         run: |
           cd godot/solitaire_godot3
-          xvfb-run -a env GODOT3=godot ./test.sh
+          xvfb-run -a env GODOT3=godot bash ./test.sh
 
   exports:
     name: Export all presets
@@ -239,7 +239,7 @@ jobs:
           godot --path . --export "Windows Desktop" dist/klondike-windows.exe
 
           echo "=== android .so x2 -> bin/android/<abi>/ ==="
-          NO_DEFAULT_FEATURES=1 ./build.sh --android
+          NO_DEFAULT_FEATURES=1 bash ./build.sh --android
           if [ "${{ steps.signing.outputs.release }}" = "true" ]; then
             godot --path . --export "Android" dist/klondike.apk
           else
