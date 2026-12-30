@@ -1,0 +1,50 @@
+# Pinned image for the visual-diff check (.github/workflows/visual.yml).
+#
+# Godot screenshots are NOT pixel-stable across arbitrary machines:
+# GPU drivers (dithering, filtering, mipmap generation) and FreeType
+# versions (font rasterization) all shift pixels. Inside ONE pinned
+# image with Mesa's software rasterizer (llvmpipe) the output is
+# byte-stable, so baselines in screenshots/klondike/ can be diffed
+# with plain `git diff`.
+#
+# Pin hardening: for full reproducibility digest-pin the base
+# (ubuntu:24.04@sha256:...) - apt contents float within a moving tag.
+# Drift is handled by the workflow's update-snapshots input, which
+# regenerates and commits new baselines.
+
+FROM ubuntu:24.04
+
+ARG GODOT_VERSION=3.6.3
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl unzip \
+      xvfb \
+      libgl1-mesa-dri libglx-mesa0 libegl-mesa0 \
+      libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libxrender1 libxext6 \
+      libasound2t64 libpulse0 libfontconfig1 libfreetype6 \
+      clang libclang-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pinned Godot 3.6.3 editor binary.
+RUN curl -fSL -o /tmp/godot.zip \
+      "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_x11.64.zip" \
+    && unzip -o /tmp/godot.zip -d /opt \
+    && mv "/opt/Godot_v${GODOT_VERSION}-stable_x11.64" /usr/local/bin/godot \
+    && chmod +x /usr/local/bin/godot \
+    && godot --version
+
+# Rust toolchain for the GDNative crate the board scene loads
+# (bin/libsolitaire_godot3.so - built with --no-default-features,
+# no GODOT_BIN regeneration; bindgen needs the clang above).
+RUN curl -fSL https://sh.rustup.rs -o /tmp/rustup-init.sh \
+    && sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain stable \
+    && rm /tmp/rustup-init.sh
+ENV PATH="/root/.cargo/bin:$PATH"
+
+# Software rasterizer + vendored GDNative API JSON: the two things
+# determinism depends on that are not already in the image.
+ENV LIBGL_ALWAYS_SOFTWARE=1
+ENV NO_DEFAULT_FEATURES=1
+
+WORKDIR /work
+ENTRYPOINT ["bash", "/work/scripts/capture-screenshots.sh"]

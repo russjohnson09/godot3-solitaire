@@ -1,0 +1,93 @@
+name: Visual diff
+
+# Deterministic screenshot check: captures the seeded Klondike boards
+# inside the pinned Dockerfile.visual image (software GL - byte-stable
+# output on any host) and diffs them against the committed baselines
+# in screenshots/klondike/.
+#
+# Baselines drift only when the image's renderer/fonts change or the
+# scene changes on purpose: regenerate them on a branch via Actions ->
+# "Visual diff" -> Run workflow -> update-snapshots=true, which
+# commits the new PNGs to that branch (squash-merge keeps main clean).
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update-snapshots:
+        description: Regenerate screenshots/klondike baselines and commit them to this branch
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect relevant changes
+    runs-on: ubuntu-latest
+    outputs:
+      visual: ${{ steps.filter.outputs.visual }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v3
+        id: filter
+        # Only meaningful on pull_request; on workflow_dispatch the
+        # output stays empty and the job runs.
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            visual:
+              - 'godot/**'
+              - 'rust/**'
+              - 'scripts/**'
+              - 'Dockerfile.visual'
+              - '.github/workflows/visual.yml'
+
+  visual:
+    name: Diff seeded screenshots against baselines
+    needs: changes
+    if: needs.changes.outputs.visual != 'false' || inputs.update-snapshots
+    runs-on: ubuntu-latest
+    permissions:
+      # write is only exercised by the update-snapshots path, which
+      # pushes regenerated baselines back to the PR branch.
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build pinned image
+        run: docker build -f Dockerfile.visual -t solitaire-visual .
+
+      - name: Capture screenshots
+        run: docker run --rm -v "$PWD:/work" solitaire-visual
+
+      - name: Diff against committed baselines
+        if: ${{ !inputs.update-snapshots }}
+        run: |
+          if ! git diff --exit-code -- 'godot/solitaire_godot3/screenshots/*.png'; then
+            echo "::error::seeded screenshots changed - if the scene changed on purpose, rerun this workflow on the branch with update-snapshots=true to regenerate baselines"
+            exit 1
+          fi
+
+      - name: Commit regenerated baselines
+        if: inputs.update-snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot/solitaire_godot3/screenshots/
+          git diff --cached --quiet || git commit -m "Regenerate screenshot baselines"
+          git push
+
+      - name: Upload captured screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: godot/solitaire_godot3/screenshots/
+          retention-days: 7
