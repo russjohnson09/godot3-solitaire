@@ -1,11 +1,11 @@
-[gd_scene format=2]
+[gd_scene load_steps=30 format=2]
 
-[ext_resource type="Script" path="res://klondike/board.gd" id=1]
-[ext_resource type="Texture" path="res://assets/textures/card_table_felt.png" id=2]
-[ext_resource type="PackedScene" path="res://klondike/sound_player.tscn" id=3]
-[ext_resource type="PackedScene" path="res://klondike/foundations.tscn" id=4]
-[ext_resource type="PackedScene" path="res://klondike/tableau.tscn" id=5]
-[ext_resource type="PackedScene" path="res://klondike/stock_waste.tscn" id=6]
+[ext_resource path="res://klondike/board.gd" type="Script" id=1]
+[ext_resource path="res://assets/textures/card_table_felt.png" type="Texture" id=2]
+[ext_resource path="res://klondike/sound_player.tscn" type="PackedScene" id=3]
+[ext_resource path="res://klondike/foundations.tscn" type="PackedScene" id=4]
+[ext_resource path="res://klondike/tableau.tscn" type="PackedScene" id=5]
+[ext_resource path="res://klondike/stock_waste.tscn" type="PackedScene" id=6]
 [ext_resource path="res://fonts/imfell_26.tres" type="DynamicFont" id=7]
 [ext_resource path="res://fonts/imfell_15.tres" type="DynamicFont" id=10]
 [ext_resource path="res://fonts/imfell_56.tres" type="DynamicFont" id=11]
@@ -21,36 +21,44 @@
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_hover.png" type="Texture" id=23]
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_pressed.png" type="Texture" id=24]
 
-[sub_resource type="StyleBoxTexture" id=2]
-texture = ExtResource( 19 )
-
-[sub_resource type="StyleBoxTexture" id=3]
-texture = ExtResource( 20 )
-
-[sub_resource type="StyleBoxTexture" id=4]
-texture = ExtResource( 21 )
-
-[sub_resource type="StyleBoxTexture" id=5]
-texture = ExtResource( 22 )
-
-[sub_resource type="StyleBoxTexture" id=6]
-texture = ExtResource( 23 )
-
-[sub_resource type="StyleBoxTexture" id=7]
-texture = ExtResource( 24 )
-
-[sub_resource type="StyleBoxTexture" id=8]
-texture = ExtResource( 19 )
-modulate_color = Color(0.45, 0.45, 0.45, 0.8)
-
-[sub_resource type="StyleBoxTexture" id=9]
-texture = ExtResource( 22 )
-modulate_color = Color(0.45, 0.45, 0.45, 0.8)
-
 [sub_resource type="NativeScript" id=1]
 resource_name = "KlondikeCore"
 class_name = "KlondikeCore"
 library = ExtResource( 17 )
+
+[sub_resource type="StyleBoxTexture" id=3]
+texture = ExtResource( 20 )
+region_rect = Rect2( 0, 0, 189, 48 )
+
+[sub_resource type="StyleBoxTexture" id=4]
+texture = ExtResource( 21 )
+region_rect = Rect2( 0, 0, 189, 48 )
+
+[sub_resource type="StyleBoxTexture" id=8]
+texture = ExtResource( 19 )
+region_rect = Rect2( 0, 0, 189, 48 )
+modulate_color = Color( 0.45, 0.45, 0.45, 0.8 )
+
+[sub_resource type="StyleBoxTexture" id=2]
+texture = ExtResource( 19 )
+region_rect = Rect2( 0, 0, 189, 48 )
+
+[sub_resource type="StyleBoxTexture" id=6]
+texture = ExtResource( 23 )
+region_rect = Rect2( 0, 0, 189, 48 )
+
+[sub_resource type="StyleBoxTexture" id=7]
+texture = ExtResource( 24 )
+region_rect = Rect2( 0, 0, 189, 48 )
+
+[sub_resource type="StyleBoxTexture" id=9]
+texture = ExtResource( 22 )
+region_rect = Rect2( 0, 0, 189, 48 )
+modulate_color = Color( 0.45, 0.45, 0.45, 0.8 )
+
+[sub_resource type="StyleBoxTexture" id=5]
+texture = ExtResource( 22 )
+region_rect = Rect2( 0, 0, 189, 48 )
 
 [node name="Board" type="Control"]
 anchor_right = 1.0
@@ -78,30 +86,49 @@ custom_constants/separation = 4
 [node name="TopBar" type="HFlowContainer" parent="VBox"]
 custom_constants/h_separation = 10
 custom_constants/v_separation = 10
+margin_right = 1280.0
+margin_bottom = 24.0
 
 [node name="TitleLabel" type="Label" parent="VBox/TopBar"]
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
+margin_right = 70.0
+margin_bottom = 24.0
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 18 )
 text = "Klondike"
 valign = 1
 
 [node name="Spacer" type="Control" parent="VBox/TopBar"]
+margin_left = 74.0
+margin_right = 1110.0
+margin_bottom = 24.0
 size_flags_horizontal = 3
 
 [node name="MovesLabel" type="Label" parent="VBox/TopBar"]
+margin_left = 1114.0
+margin_right = 1180.0
+margin_bottom = 24.0
 custom_fonts/font = ExtResource( 18 )
 text = "Moves: 0"
 valign = 1
 
 [node name="StatsSpacer" type="Control" parent="VBox/TopBar"]
-rect_min_size = Vector2(32, 0)
+margin_left = 1184.0
+margin_right = 1216.0
+margin_bottom = 24.0
+rect_min_size = Vector2( 32, 0 )
 
 [node name="StockLabel" type="Label" parent="VBox/TopBar"]
+margin_left = 1220.0
+margin_right = 1280.0
+margin_bottom = 24.0
 custom_fonts/font = ExtResource( 18 )
 text = "Stock: 0"
 valign = 1
 
 [node name="BoardArea" type="Control" parent="VBox"]
+margin_top = 28.0
+margin_right = 1280.0
+margin_bottom = 800.0
 size_flags_vertical = 3
 
 [node name="StockWaste" parent="VBox/BoardArea" instance=ExtResource( 6 )]
@@ -117,57 +144,71 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="MenuColumn" type="VBoxContainer" parent="VBox/BoardArea"]
+margin_left = 385.778
+margin_top = 10.0
+margin_right = 570.667
+margin_bottom = 204.133
 custom_constants/separation = 8
 
 [node name="NewGameButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
+margin_right = 184.0
+margin_bottom = 42.0
 size_flags_vertical = 3
-custom_styles/hover = SubResource( 3 )
-custom_styles/disabled = SubResource( 8 )
-custom_styles/pressed = SubResource( 4 )
-custom_styles/normal = SubResource( 2 )
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
-custom_colors/font_color_disabled = Color(0.7, 0.66, 0.58, 0.6)
-custom_colors/font_color_hover = Color(1, 1, 1, 1)
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 18 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "New game"
 
 [node name="SettingsButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
+margin_top = 50.0
+margin_right = 184.0
+margin_bottom = 93.0
 size_flags_vertical = 3
-custom_styles/hover = SubResource( 3 )
-custom_styles/disabled = SubResource( 8 )
-custom_styles/pressed = SubResource( 4 )
-custom_styles/normal = SubResource( 2 )
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
-custom_colors/font_color_disabled = Color(0.7, 0.66, 0.58, 0.6)
-custom_colors/font_color_hover = Color(1, 1, 1, 1)
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 18 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Settings"
 
 [node name="UndoButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
+margin_top = 101.0
+margin_right = 184.0
+margin_bottom = 143.0
 size_flags_vertical = 3
-custom_styles/hover = SubResource( 3 )
-custom_styles/disabled = SubResource( 8 )
-custom_styles/pressed = SubResource( 4 )
-custom_styles/normal = SubResource( 2 )
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
-custom_colors/font_color_disabled = Color(0.7, 0.66, 0.58, 0.6)
-custom_colors/font_color_hover = Color(1, 1, 1, 1)
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 18 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Undo"
 
 [node name="AutoCheckButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
-disabled = true
+margin_top = 151.0
+margin_right = 184.0
+margin_bottom = 194.0
 size_flags_vertical = 3
-custom_styles/hover = SubResource( 6 )
-custom_styles/disabled = SubResource( 9 )
-custom_styles/pressed = SubResource( 7 )
-custom_styles/normal = SubResource( 5 )
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
-custom_colors/font_color_disabled = Color(0.7, 0.66, 0.58, 0.6)
-custom_colors/font_color_hover = Color(1, 1, 1, 1)
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 18 )
+custom_styles/hover = SubResource( 6 )
+custom_styles/pressed = SubResource( 7 )
+custom_styles/disabled = SubResource( 9 )
+custom_styles/normal = SubResource( 5 )
+disabled = true
 text = "Auto check"
-tooltip_text = "Finish the round: move every remaining card to the foundations"
 
 [node name="SeedLabel" type="Label" parent="."]
 anchor_left = 1.0
@@ -178,7 +219,7 @@ margin_left = -160.0
 margin_top = -32.0
 margin_right = -12.0
 margin_bottom = -10.0
-custom_colors/font_color = Color(1, 1, 1, 0.45)
+custom_colors/font_color = Color( 1, 1, 1, 0.45 )
 custom_fonts/font = ExtResource( 10 )
 text = "Seed: 0"
 align = 2
@@ -188,17 +229,21 @@ valign = 2
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.72)
+color = Color( 0, 0, 0, 0.72 )
 
 [node name="Center" type="CenterContainer" parent="GameOver"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="VBox" type="VBoxContainer" parent="GameOver/Center"]
+margin_left = 539.0
+margin_top = 335.0
+margin_right = 741.0
+margin_bottom = 465.0
 custom_constants/separation = 18
 
 [node name="ResultLabel" type="Label" parent="GameOver/Center/VBox"]
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 11 )
 text = "You win!"
 align = 1
@@ -215,26 +260,29 @@ text = "New game"
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.72)
+color = Color( 0, 0, 0, 0.72 )
 
 [node name="Center" type="CenterContainer" parent="SeedPanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="VBox" type="VBoxContainer" parent="SeedPanel/Center"]
+margin_left = 480.0
+margin_top = 316.0
+margin_right = 800.0
+margin_bottom = 484.0
 custom_constants/separation = 18
 
 [node name="PromptLabel" type="Label" parent="SeedPanel/Center/VBox"]
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 13 )
 text = "New game from seed"
 align = 1
 
 [node name="SeedInput" type="LineEdit" parent="SeedPanel/Center/VBox"]
-rect_min_size = Vector2(320, 48)
+rect_min_size = Vector2( 320, 48 )
 custom_fonts/font = ExtResource( 14 )
 placeholder_text = "seed number"
-alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="SeedPanel/Center/VBox"]
 custom_constants/separation = 16
@@ -252,17 +300,21 @@ text = "Cancel"
 visible = false
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.72)
+color = Color( 0, 0, 0, 0.72 )
 
 [node name="Center" type="CenterContainer" parent="SettingsPanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="VBox" type="VBoxContainer" parent="SettingsPanel/Center"]
+margin_left = 505.0
+margin_top = 93.0
+margin_right = 775.0
+margin_bottom = 706.0
 custom_constants/separation = 18
 
 [node name="TitleLabel" type="Label" parent="SettingsPanel/Center/VBox"]
-custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 13 )
 text = "Settings"
 align = 1
@@ -270,12 +322,10 @@ align = 1
 [node name="DragToggle" type="CheckButton" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Drag cards to move"
-button_pressed = true
 
 [node name="AutoRevealToggle" type="CheckButton" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Auto-reveal cards"
-button_pressed = true
 
 [node name="CardBackLabel" type="Label" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
@@ -293,7 +343,6 @@ text = "New game from seed"
 [node name="MenuBackButton" type="Button" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Menu"
-tooltip_text = "Return to the game-select page (Esc)"
 
 [node name="DebugLabel" type="Label" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
@@ -303,12 +352,10 @@ align = 1
 [node name="AutoplayButton" type="Button" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Autoplay"
-tooltip_text = "Let the built-in AI play the game out"
 
 [node name="ForceEndgameButton" type="Button" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Force end game"
-tooltip_text = "Load a fully revealed endgame: one waste card left to place on the tableau, then Auto check can finish"
 
 [node name="CloseButton" type="Button" parent="SettingsPanel/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
@@ -325,6 +372,6 @@ margin_left = 8.0
 margin_top = -26.0
 margin_right = -8.0
 margin_bottom = -4.0
-custom_colors/font_color = Color(1, 1, 1, 0.3)
+custom_colors/font_color = Color( 1, 1, 1, 0.3 )
 custom_fonts/font = ExtResource( 10 )
-mouse_filter = 2
+text = "v1.0.0 dev"
