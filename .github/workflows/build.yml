@@ -251,11 +251,11 @@ jobs:
           fi
 
           echo "=== arm64 .so overwrites bin/ for the Pi arm64 preset ==="
-          # bindgen drives the host libclang: it needs the versioned
-          # target + the cross-gcc sysroot or it falls back to the
-          # host's /usr/include and dies on missing bits/ headers.
+          # bindgen drives the host libclang: give it the versioned
+          # target + the cross/multiarch include dirs or it picks up
+          # host headers and dies on missing bits/ headers.
           (cd rust && \
-            BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-unknown-linux-gnu --sysroot=/usr/aarch64-linux-gnu" \
+            BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-unknown-linux-gnu -I/usr/include/aarch64-linux-gnu -I/usr/aarch64-linux-gnu/include" \
             cargo build --no-default-features \
             --target aarch64-unknown-linux-gnu)
           cp rust/target/aarch64-unknown-linux-gnu/debug/libsolitaire_godot3.so bin/
@@ -263,7 +263,7 @@ jobs:
 
           echo "=== armv7 .so -> bin/arm32/ ==="
           (cd rust && \
-            BINDGEN_EXTRA_CLANG_ARGS="--target=armv7-unknown-linux-gnueabihf --sysroot=/usr/arm-linux-gnueabihf" \
+            BINDGEN_EXTRA_CLANG_ARGS="--target=armv7-unknown-linux-gnueabihf -I/usr/include/arm-linux-gnueabihf -I/usr/arm-linux-gnueabihf/include" \
             cargo build --no-default-features \
             --target armv7-unknown-linux-gnueabihf)
           mkdir -p bin/arm32
