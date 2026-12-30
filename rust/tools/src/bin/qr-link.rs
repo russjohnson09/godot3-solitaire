@@ -1,56 +1,36 @@
 //! Prints a URL as a scannable QR code in the terminal - the phone
-//! reads it straight off the screen to open a link (e.g. the
-//! `python -m http.server` share of a debug APK). Output is plain
-//! ASCII so it renders in any console, no unicode block chars: light
-//! modules print `##` and dark modules print `  `, which renders as
-//! a correct (dark-on-light) QR on a dark terminal background.
+//! reads it straight off the screen to open a link (e.g. a
+//! serve-file share of a debug APK). `--png <path>` writes a PNG
+//! instead, for terminals where the ASCII render does not scan.
 //!
 //! Usage:
-//!   ./scripts/qr-link.sh <url>
+//!   ./scripts/qr-link.sh <url> [--png <path>]
 
 use std::env;
+use std::path::Path;
 use std::process::ExitCode;
 
-// Quiet zone: QR readers need a light margin around the matrix.
-const BORDER_MODULES: usize = 2;
-const DARK: &str = "##";
-const LIGHT: &str = "  ";
-
 fn main() -> ExitCode {
-    let url = match env::args().nth(1) {
-        Some(url) => url,
-        None => {
-            eprintln!("usage: qr-link <url>");
-            return ExitCode::FAILURE;
-        }
+    let mut args = env::args().skip(1);
+    let Some(url) = args.next() else {
+        eprintln!("usage: qr-link <url> [--png <path>]");
+        return ExitCode::FAILURE;
     };
-
-    let code = match qrcode::QrCode::new(url.as_bytes()) {
-        Ok(code) => code,
-        Err(err) => {
-            eprintln!("error: could not encode '{url}' as a QR code: {err}");
+    if args.next().as_deref() == Some("--png") {
+        let Some(png) = args.next() else {
+            eprintln!("usage: qr-link <url> [--png <path>]");
             return ExitCode::FAILURE;
-        }
-    };
-
-    let width = code.width();
-    let colors = code.into_colors();
-    let blank_line = LIGHT.repeat(width + BORDER_MODULES * 2);
-    for _ in 0..BORDER_MODULES {
-        println!("{blank_line}");
-    }
-    for y in 0..width {
-        print!("{}", LIGHT.repeat(BORDER_MODULES));
-        for x in 0..width {
-            match colors[y * width + x] {
-                qrcode::Color::Dark => print!("{LIGHT}"),
-                qrcode::Color::Light => print!("{DARK}"),
+        };
+        match solitaire_tools::write_qr_png(&url, Path::new(&png), 500) {
+            Ok(()) => println!("wrote {png}"),
+            Err(err) => {
+                eprintln!("error: {err}");
+                return ExitCode::FAILURE;
             }
         }
-        println!("{}", LIGHT.repeat(BORDER_MODULES));
-    }
-    for _ in 0..BORDER_MODULES {
-        println!("{blank_line}");
+    } else if let Err(err) = solitaire_tools::print_qr(&url) {
+        eprintln!("error: {err}");
+        return ExitCode::FAILURE;
     }
     println!("{url}");
     ExitCode::SUCCESS
