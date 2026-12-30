@@ -173,6 +173,44 @@ device at runtime (DisplayCutout / WindowInsets), which is what
 `OS.get_window_safe_area()` already reads; `--insets` is for
 previewing those values on desktop.
 
+## Emulator preview (real Android insets)
+
+An AVD reports REAL `OS.get_window_safe_area()` values, unlike the
+`--insets` estimates. `Medium_Phone_API_36.0` is 2400x1080 (the
+reference phone's canvas, 420dpi vs its 395ppi):
+
+```bash
+# SDK paths (Windows): %LOCALAPPDATA%\Android\Sdk\{emulator,platform-tools}
+emulator -list-avds
+emulator -avd Medium_Phone_API_36.0 -no-window -no-audio \
+    -gpu swiftshader_indirect &
+adb wait-for-device && adb shell getprop sys.boot_completed   # waits for "1"
+adb install -r godot/solitaire_godot3/dist/klondike-debug.apk
+adb shell am start -n dev.solitaire.klondike/com.godot.game.GodotApp
+adb exec-out screencap -p > /tmp/board.png                    # framebuffer shot
+adb shell dumpsys window | grep -i -A20 'InsetsState'         # real inset frames
+adb emu kill                                                  # when done
+```
+
+Measured on `Medium_Phone_API_36.0` (landscape, gesture nav):
+status/nav bars inset **63px** top and bottom (24dp at 420dpi),
+edge-swipe zones 78px left/right, **no display cutout** (its
+ScreenDecorOverlay is rounded-corner only). On the Moto G Stylus
+(2.5 density) the same bars are ~60px - and its camera band adds a
+left inset the AVD does not have, so `--insets` still approximates
+what the AVD cannot. For the real values on the reference phone
+itself: `adb shell dumpsys display` / `dumpsys window` on the
+device, or read `OS.get_window_safe_area()` in the running app.
+
+For image comparisons, feed the emulator board's seed watermark
+back to the capture tool so both render the same deal:
+
+```bash
+KLONDIKE_SCREENSHOT_SIZE=2400x1080 KLONDIKE_SCREENSHOT_SEED=<seed> \
+    godot --resolution 2400x1080 --path godot/solitaire_godot3 \
+    res://tools/capture_klondike_screenshots.tscn
+```
+
 ## Constraints and risks
 
 - **armv7 is 32-bit** - fine here (tiny state), it only limits

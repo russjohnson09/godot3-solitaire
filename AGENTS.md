@@ -215,7 +215,9 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   per-asset import settings); only the `.import/` cache dir (the
   `.stex`/`.sample`/`.fontdata` binaries) is gitignored and
   regenerated on first open (`./import.sh`, or `--editor --quit`
-  under xvfb).
+  under xvfb). Exception: `screenshots/` carries a `.gdignore`, so
+  the editor never imports it - captured PNGs are the visual-diff
+  baselines, not game assets (also keeps them out of exports).
 - **Verification**: `./test.sh` runs the `tests/test_klondike*.gd`,
   `tests/test_main_launcher.gd` and `tests/test_sound_players.gd`
   headless scripts. PRs also run `.github/workflows/build.yml`:
