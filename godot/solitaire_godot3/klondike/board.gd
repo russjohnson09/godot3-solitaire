@@ -477,11 +477,13 @@ func _compute_layout() -> void:
 	if menu_column != null:
 		# The menu fills the empty column between the waste (index 1)
 		# and the foundations (index 3+): same margin, pitch and top
-		# gap as the card rows.
+		# gap as the card rows. It spans the full pitch so the buttons
+		# reach into the inter-column gap too, and its children expand
+		# to share the row height evenly (auto check included).
 		menu_column.rect_position = Vector2(
 			MARGIN + column_pitch * 2.0, MENU_TOP_GAP
 		)
-		menu_column.rect_size = Vector2(card_w, card_h)
+		menu_column.rect_size = Vector2(column_pitch, card_h)
 
 
 ## Push the current stock/waste state into the static StockWaste

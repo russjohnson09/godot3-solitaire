@@ -121,10 +121,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="MenuColumn" type="VBoxContainer" parent="VBox/BoardArea"]
-custom_constants/separation = 4
+custom_constants/separation = 8
 
 [node name="NewGameButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
-rect_min_size = Vector2(0, 34)
+size_flags_vertical = 3
 custom_styles/hover = SubResource( 3 )
 custom_styles/disabled = SubResource( 8 )
 custom_styles/pressed = SubResource( 4 )
@@ -136,7 +136,7 @@ custom_fonts/font = ExtResource( 18 )
 text = "New game"
 
 [node name="UndoButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
-rect_min_size = Vector2(0, 34)
+size_flags_vertical = 3
 custom_styles/hover = SubResource( 3 )
 custom_styles/disabled = SubResource( 8 )
 custom_styles/pressed = SubResource( 4 )
@@ -148,7 +148,7 @@ custom_fonts/font = ExtResource( 18 )
 text = "Undo"
 
 [node name="SettingsButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
-rect_min_size = Vector2(0, 34)
+size_flags_vertical = 3
 custom_styles/hover = SubResource( 3 )
 custom_styles/disabled = SubResource( 8 )
 custom_styles/pressed = SubResource( 4 )
@@ -161,7 +161,7 @@ text = "Settings"
 
 [node name="AutoCheckButton" type="Button" parent="VBox/BoardArea/MenuColumn"]
 visible = false
-rect_min_size = Vector2(0, 34)
+size_flags_vertical = 3
 custom_styles/hover = SubResource( 6 )
 custom_styles/disabled = SubResource( 9 )
 custom_styles/pressed = SubResource( 7 )
