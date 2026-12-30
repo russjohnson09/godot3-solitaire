@@ -19,9 +19,12 @@ extends Node
 ##                          foundations, seven tableau piles
 ##   02-in-progress.png -- after three stock draws, with the waste
 ##                          top card picked (selection highlight)
-##   03-game-over.png   -- the win overlay, reached via
-##                          debug_one_move_from_win() plus the last
-##                          foundation move
+##   03-auto-check.png  -- the open endgame with the menu column's
+##                          fourth button offered
+##                          (debug_one_move_from_auto_finish() plus
+##                          the last waste placement)
+##   04-game-over.png   -- the win overlay, reached by pressing the
+##                          offered Auto check button
 ##
 ## Needs a real renderer: under --headless the dummy driver returns
 ## empty viewport images, so captures must run under Xvfb (or a real
@@ -162,14 +165,23 @@ func _run() -> void:
 	yield(_settle(), "completed")
 	_capture("02-in-progress.png")
 
-	# 03: the win overlay. The debug position leaves the game one
-	# foundation move from a win; playing it fires game_over,
-	# which the board shows as the GameOver panel.
-	core.debug_one_move_from_win()
-	core.pick_tableau(0, 0)
-	core.drop_on_foundation(0)
+	# 03: the Auto check offer. The debug endgame leaves one waste
+	# card to place; dropping it on the tableau opens the endgame so
+	# the menu column shows its fourth button.
+	core.debug_one_move_from_auto_finish()
+	core.pick_waste()
+	core.drop_on_tableau(0)
 	yield(_settle(), "completed")
-	_capture("03-game-over.png")
+	_capture("03-auto-check.png")
+
+	# 04: the win overlay. Pressing the offered Auto check sweeps
+	# every card to the foundations and fires game_over, which the
+	# board shows as the GameOver panel.
+	var auto_button: Button = board.get_node(
+		"VBox/BoardArea/MenuColumn/AutoCheckButton")
+	auto_button.emit_signal("pressed")
+	yield(_settle(), "completed")
+	_capture("04-game-over.png")
 
 	if failures > 0:
 		push_error("capture_klondike_screenshots: %d capture(s) failed" % failures)

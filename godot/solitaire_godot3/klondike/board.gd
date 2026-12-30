@@ -96,7 +96,6 @@ onready var stock_label: Label = $VBox/TopBar/StockLabel
 onready var game_over_panel: ColorRect = $GameOver
 onready var result_label: Label = $GameOver/Center/VBox/ResultLabel
 onready var again_button: Button = $GameOver/Center/VBox/Buttons/AgainButton
-onready var menu_button: Button = $GameOver/Center/VBox/Buttons/MenuButton
 onready var seed_panel: ColorRect = $SeedPanel
 onready var seed_input: LineEdit = $SeedPanel/Center/VBox/SeedInput
 onready var deal_button: Button = $SeedPanel/Center/VBox/Buttons/DealButton
@@ -1075,7 +1074,6 @@ func _setup_ui() -> void:
 	cancel_button.connect("pressed", self, "_on_cancel_seed")
 	autoplay_timer.connect("timeout", self, "_on_autoplay_timeout")
 	again_button.connect("pressed", self, "_on_new_game")
-	menu_button.connect("pressed", self, "_on_menu")
 	if _is_touch_ui():
 		_apply_touch_ui()
 

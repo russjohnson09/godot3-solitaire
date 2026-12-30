@@ -7,15 +7,12 @@
 [ext_resource type="PackedScene" path="res://klondike/tableau.tscn" id=5]
 [ext_resource type="PackedScene" path="res://klondike/stock_waste.tscn" id=6]
 [ext_resource path="res://fonts/imfell_26.tres" type="DynamicFont" id=7]
-[ext_resource path="res://fonts/lato_bold_20.tres" type="DynamicFont" id=8]
-[ext_resource path="res://fonts/lato_regular_20.tres" type="DynamicFont" id=9]
-[ext_resource path="res://fonts/lato_regular_15.tres" type="DynamicFont" id=10]
+[ext_resource path="res://fonts/imfell_20.tres" type="DynamicFont" id=9]
+[ext_resource path="res://fonts/imfell_15.tres" type="DynamicFont" id=10]
 [ext_resource path="res://fonts/imfell_56.tres" type="DynamicFont" id=11]
-[ext_resource path="res://fonts/lato_bold_26.tres" type="DynamicFont" id=12]
 [ext_resource path="res://fonts/imfell_36.tres" type="DynamicFont" id=13]
-[ext_resource path="res://fonts/lato_regular_22.tres" type="DynamicFont" id=14]
-[ext_resource path="res://fonts/lato_bold_24.tres" type="DynamicFont" id=15]
-[ext_resource path="res://fonts/lato_regular_24.tres" type="DynamicFont" id=16]
+[ext_resource path="res://fonts/imfell_22.tres" type="DynamicFont" id=14]
+[ext_resource path="res://fonts/imfell_24.tres" type="DynamicFont" id=15]
 [ext_resource path="res://solitaire_godot3.gdnlib" type="GDNativeLibrary" id=17]
 [ext_resource path="res://fonts/imfell_18.tres" type="DynamicFont" id=18]
 [ext_resource path="res://assets/textures/ui/menu_button_normal.png" type="Texture" id=19]
@@ -212,12 +209,8 @@ custom_constants/separation = 16
 alignment = 1
 
 [node name="AgainButton" type="Button" parent="GameOver/Center/VBox/Buttons"]
-custom_fonts/font = ExtResource( 12 )
+custom_fonts/font = ExtResource( 7 )
 text = "New game"
-
-[node name="MenuButton" type="Button" parent="GameOver/Center/VBox/Buttons"]
-custom_fonts/font = ExtResource( 12 )
-text = "Menu"
 
 [node name="SeedPanel" type="ColorRect" parent="."]
 visible = false
@@ -286,7 +279,7 @@ text = "Auto-reveal cards"
 button_pressed = true
 
 [node name="CardBackLabel" type="Label" parent="SettingsPanel/Center/VBox"]
-custom_fonts/font = ExtResource( 16 )
+custom_fonts/font = ExtResource( 15 )
 text = "Card back"
 
 [node name="CardBackOption" type="OptionButton" parent="SettingsPanel/Center/VBox"]
@@ -304,7 +297,7 @@ text = "Menu"
 tooltip_text = "Return to the game-select page (Esc)"
 
 [node name="DebugLabel" type="Label" parent="SettingsPanel/Center/VBox"]
-custom_fonts/font = ExtResource( 16 )
+custom_fonts/font = ExtResource( 15 )
 text = "Debug"
 align = 1
 
