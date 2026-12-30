@@ -1,16 +1,16 @@
-# Klondike — Board Setup
+# Klondike - Board Setup
 
 The board is laid out in the classic solitaire arrangement: a stock and
 waste in the upper left, four foundation piles in the upper right, and
 seven tableau columns below.
 
-Visual mockup: [`board_setup.drawio`](board_setup.drawio) — open in
+Visual mockup: [`board_setup.drawio`](board_setup.drawio) - open in
 drawio (desktop app or app.diagrams.net).
 
 ## Layout guidelines
 
-- Cards scale to fill the board width; card height is always 1.4×
-  card width (the card art's aspect ratio). The mockup uses 90×126 px
+- Cards scale to fill the board width; card height is always 1.4x
+  card width (the card art's aspect ratio). The mockup uses 90x126 px
   as a reference size, not a fixed requirement.
 - Tableau columns are evenly spaced: the gap between columns is one
   third of the card width, so seven columns plus six gaps span the
@@ -18,11 +18,11 @@ drawio (desktop app or app.diagrams.net).
   than an even spread of card widths alone.
 - Every top-row pile shares the tableau column pitch: the stock sits
   over column 1, the waste over column 2, and the four foundations over
-  columns 4–7. Column 3 is intentionally left clear so the waste and
+  columns 4-7. Column 3 is intentionally left clear so the waste and
   foundation groups don't crowd together.
 - The rightmost foundation's right edge is flush with the rightmost
   tableau column's right edge.
-- Cards in a tableau column overlap vertically — consecutive card tops
+- Cards in a tableau column overlap vertically - consecutive card tops
   are about a quarter of the card height apart (closer for tall
   piles); only each column's top card is face-up.
 

@@ -1,4 +1,4 @@
-# existing_examples — asset sources
+# existing_examples - asset sources
 
 Reference images of existing solitaire software, used only as visual
 inspiration for the drawio mockups in `docs/game_docs/gdd/klondike/`.

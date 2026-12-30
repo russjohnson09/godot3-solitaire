@@ -5,7 +5,7 @@ extends Control
 ## queries, and translates mouse clicks into pick/drop calls.
 ##
 ## All rules live in the Rust `KlondikeCore` node
-## (godot/solitaire_godot3/rust — the `klondike` module); this script only does layout and
+## (godot/solitaire_godot3/rust - the `klondike` module); this script only does layout and
 ## input. The scene is self-contained: board.tscn carries its own
 ## KlondikeCore child, which _ready binds and deals automatically,
 ## so the board is playable when instanced standalone. A wrapper
@@ -19,7 +19,7 @@ extends Control
 ## then click a destination pile/foundation to drop it. Clicking
 ## the stock draws; double-clicking the waste top or a tableau top
 ## tries to send that card to its foundation. A foundation top card
-## is movable too — picking or dragging it back to the tableau is a
+## is movable too - picking or dragging it back to the tableau is a
 ## legal move (foundation retreat). Drag mode (the
 ## default; toggled under Settings) moves cards by
 ## press-drag-release instead of pick/drop.
@@ -54,7 +54,7 @@ const SETTINGS_PATH = "user://klondike_settings.cfg"
 ## Touch UI (Android/iOS): _apply_touch_ui() multiplies the top-bar
 ## and overlay fonts by TOUCH_FONT_SCALE and gives buttons,
 ## toggles, the option picker and the seed field at least
-## TOUCH_TAP_MIN px of height — the compact desktop controls are
+## TOUCH_TAP_MIN px of height - the compact desktop controls are
 ## too small to hit with a finger.
 const TOUCH_FONT_SCALE = 2.0
 const TOUCH_TAP_MIN = 120.0
@@ -130,7 +130,7 @@ var _pick_nodes := {}
 ## core foundations stay per-suit (KlondikeCore.foundation_len takes
 ## a suit index), but the on-screen piles are interchangeable slots:
 ## a slot is -1 while empty, and the first card dropped on it claims
-## the slot for that card's suit — permanently, until undo empties
+## the slot for that card's suit - permanently, until undo empties
 ## the suit's pile. Foundation moves with no drop target (double-
 ## click, auto, autoplay) claim the lowest free slot in suit order.
 var _foundation_slots := [-1, -1, -1, -1]
@@ -295,7 +295,7 @@ func _pv_card(suit: int, rank: int, face_up: bool = true) -> Dictionary:
 ## A small hand-picked sample deal for the editor preview: stock
 ## with a count badge, a three-card waste fan, one foundation in
 ## progress, and tableau piles mixing face-up runs and face-down
-## cards. Purely visual — no rules are exercised.
+## cards. Purely visual - no rules are exercised.
 func _build_preview_data() -> void:
 	_pv["stock"] = 18
 	_pv["can_draw"] = true
@@ -322,7 +322,7 @@ func _build_preview_data() -> void:
 ## Mobile safe area (notch / gesture bar / rounded corners): inset
 ## the main column so nothing interactive sits under system UI.
 ## Recomputed on resize so rotation re-insets correctly. No-op on
-## desktop — get_display_safe_area's usable-rect fallback doesn't
+## desktop - get_display_safe_area's usable-rect fallback doesn't
 ## map to windowed clients.
 func _apply_safe_area() -> void:
 	if content_vbox == null:
@@ -367,7 +367,7 @@ func _is_touch_ui() -> bool:
 		or OS.has_touchscreen_ui_hint()
 
 
-## Grow the menu controls — the top bar and every overlay panel —
+## Grow the menu controls - the top bar and every overlay panel -
 ## for finger-sized taps: fonts get TOUCH_FONT_SCALE bigger and
 ## buttons/toggles/pickers/fields get a TOUCH_TAP_MIN-tall target.
 ## The top bar is an HFlowContainer, so controls that outgrow the
@@ -389,7 +389,7 @@ func _apply_touch_ui() -> void:
 
 ## Godot 3 has no Node.find_children; collect every descendant
 ## Control recursively (matching the Godot 4 call's "owned=true"
-## semantics — everything under the root).
+## semantics - everything under the root).
 func _collect_controls(root: Node) -> Array:
 	var out: Array = []
 	for child in root.get_children():
@@ -416,7 +416,7 @@ func _compute_layout() -> void:
 	var host: Control = board_area if board_area != null else self
 	var w: float = host.rect_size.x
 	# Seven columns span 9 card widths (7 cards + 6 gaps of card_w/3).
-	# The card scene's minimum is honored only while it still fits —
+	# The card scene's minimum is honored only while it still fits -
 	# on phone-sized windows the fit width wins so the piles never
 	# overlap.
 	var fit_w := (w - MARGIN * 2.0) / 9.0
@@ -472,7 +472,7 @@ func _on_waste_input(event: InputEvent) -> void:
 ## scene (board.tscn > BoardArea > Foundations) and register its
 ## piles for selection highlighting. Core foundations are per-suit;
 ## `_foundation_slots` decides which suit each on-screen pile
-## displays. The piles themselves — slot rectangles, fitted cards —
+## displays. The piles themselves - slot rectangles, fitted cards -
 ## live in foundations.tscn/foundation.tscn.
 func _sync_foundations() -> void:
 	if foundations == null:
@@ -502,7 +502,7 @@ func _sync_foundations() -> void:
 ## Foundation piles are self-contained scenes (foundation.tscn via
 ## foundations.tscn): they forward raw presses on the slot or the
 ## top card alike, routed through the shared _on_card_input path.
-## `pile` is a visual slot index — the suit it displays lives in
+## `pile` is a visual slot index - the suit it displays lives in
 ## `_foundation_slots`.
 func _on_foundation_input(event: InputEvent, pile: int) -> void:
 	_on_card_input(event, "foundation", pile, -1)
@@ -528,7 +528,7 @@ func _sync_tableau() -> void:
 			pending_idx = -1
 		# The core flips a newly exposed top card immediately. Detect
 		# that flip (top face-up now, was face-down, and the pile
-		# shrank — i.e. cards were taken, not added) and, unless
+		# shrank - i.e. cards were taken, not added) and, unless
 		# auto-reveal is on, keep rendering it face-down until the
 		# user clicks it.
 		var prev: Array = _prev_faceup[pile] if pile < _prev_faceup.size() else []
@@ -625,7 +625,7 @@ func _drop_target_at(pos: Vector2) -> String:
 ## Promote a recorded card press to a drag once the mouse travels
 ## past DRAG_THRESHOLD. Drag-mode presses don't activate, so the
 ## pressed card is picked here; the pick's board_changed -> refresh
-## clears _press/_drag, which is fine — everything below works from
+## clears _press/_drag, which is fine - everything below works from
 ## locals and the freshly rebuilt _pick_nodes.
 func _begin_drag() -> void:
 	var kind := str(_press.get("kind", ""))
@@ -654,7 +654,7 @@ func _begin_drag() -> void:
 	# The pick's board_changed -> _on_board_changed defers refresh()
 	# (Godot 3 can't re-enter the core synchronously from a signal),
 	# so the fresh _pick_nodes only exist next idle frame. Defer the
-	# fan build to run after that refresh — the deferred queue is
+	# fan build to run after that refresh - the deferred queue is
 	# FIFO, so _apply_board_changed (refresh) lands first and this
 	# reads the rebuilt _pick_nodes, exactly like the Godot 4 flow
 	# where refresh ran synchronously inside the pick.
@@ -708,7 +708,7 @@ func _build_drag_fan(kind: String, pile: int, index: int, press_pos: Vector2) ->
 		if tableau != null:
 			fan_step = tableau.current_row_step
 	if infos.empty():
-		# No ghost cards were collected — the drag is a no-op.
+		# No ghost cards were collected - the drag is a no-op.
 		return
 	_drag_layer = Control.new()
 	_drag_layer.set_anchors_preset(Control.PRESET_WIDE)
@@ -743,7 +743,7 @@ func _build_drag_fan(kind: String, pile: int, index: int, press_pos: Vector2) ->
 	_drag_follow(get_global_mouse_position())
 
 
-## Info of the top card in the active drag ghost fan — the card a
+## Info of the top card in the active drag ghost fan - the card a
 ## foundation drop would take ({} when no drag is running).
 func _drag_top_card_info() -> Dictionary:
 	var cards: Array = _drag.get("cards", [])
@@ -793,7 +793,7 @@ func _cancel_drag() -> void:
 	core.clear_selection()
 
 
-## Free drag visuals without touching selection — used by refresh()
+## Free drag visuals without touching selection - used by refresh()
 ## when the board rebuilds underneath an active drag (new game,
 ## undo, autoplay).
 func _clear_drag_visuals() -> void:
@@ -814,7 +814,7 @@ func _on_card_input(event: InputEvent, kind: String, pile: int, index: int) -> v
 		return
 	# Double-click-to-foundation only applies to waste/tableau
 	# cards; other kinds (stock, slots, foundations) must never be
-	# swallowed by the double-click window — e.g. rapid stock clicks
+	# swallowed by the double-click window - e.g. rapid stock clicks
 	# to draw several cards.
 	var is_double := false
 	if (kind == "waste" or kind == "tableau") and mb.button_index == BUTTON_LEFT:
@@ -878,7 +878,7 @@ func _click_tableau(pile: int, index: int) -> void:
 
 ## Click-mode foundation press: with a selection up the pile is a
 ## drop target first; a failed drop falls through to the pick below,
-## matching _click_tableau — so re-clicking the picked foundation's
+## matching _click_tableau - so re-clicking the picked foundation's
 ## own pile toggles the selection off (the core's pick toggles a
 ## same-source pick, and a foundation card can never drop back onto
 ## its own pile). `pile` is the visual slot; the pick needs the
@@ -894,8 +894,8 @@ func _click_foundation(pile: int) -> void:
 		core.pick_foundation(suit)
 
 
-## Card info for the current pickup — waste top, the bottom card
-## of a picked tableau run, or a picked foundation top — or {} when
+## Card info for the current pickup - waste top, the bottom card
+## of a picked tableau run, or a picked foundation top - or {} when
 ## nothing is selected.
 func _selected_card_info() -> Dictionary:
 	var sel = core.get_selection()
@@ -920,7 +920,7 @@ func _selected_card_info() -> Dictionary:
 ## Whether `card_info` (suit/rank) may be dropped on visual
 ## foundation slot `pile`: a claimed slot only takes its own suit
 ## (the core still validates the rank), while an unclaimed slot
-## accepts only an ace whose suit isn't claimed elsewhere — that
+## accepts only an ace whose suit isn't claimed elsewhere - that
 ## first card locks the slot to the suit.
 func _foundation_accepts(pile: int, card_info: Dictionary) -> bool:
 	var suit := int(card_info.get("suit", -1))
@@ -1134,7 +1134,7 @@ func _on_debug_panel_input(event: InputEvent) -> void:
 
 
 ## Debug menu "Force end game": install the core's fully revealed
-## endgame — one waste card still has to be placed on the tableau,
+## endgame - one waste card still has to be placed on the tableau,
 ## which is what the Auto check button gates on (see
 ## KlondikeCore.debug_one_move_from_auto_finish).
 func _on_force_endgame() -> void:
@@ -1248,7 +1248,7 @@ func _on_auto_check() -> void:
 		sound_player.play_place()
 
 
-## Show the auto-check button only in the fully open endgame — stock
+## Show the auto-check button only in the fully open endgame - stock
 ## and waste empty, no tableau card face-down (KlondikeCore's
 ## can_auto_finish). Pending reveals still render face-down, so the
 ## board isn't fully visible until the player clicks them: the

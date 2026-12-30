@@ -51,7 +51,7 @@ func set_stock_state(can_draw: bool, count: int) -> void:
 
 
 ## Card-back svg from the board's Settings "Card back" option;
-## forwarded to the stock pile (the only face-down card here —
+## forwarded to the stock pile (the only face-down card here -
 ## waste cards are always face-up).
 func set_card_back(back: String) -> void:
 	get_node("Stock").set_card_back(back)
@@ -63,7 +63,7 @@ func set_waste_state(infos: Array) -> void:
 	get_node("Waste").set_state(infos)
 
 
-## The clickable top waste card node (null when empty) — the board
+## The clickable top waste card node (null when empty) - the board
 ## registers it for selection highlighting.
 func waste_top_card():
 	return get_node("Waste").top_card()

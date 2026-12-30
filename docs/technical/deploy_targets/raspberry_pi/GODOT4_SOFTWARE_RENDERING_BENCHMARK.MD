@@ -1,7 +1,7 @@
 # Godot 4 software-rendering benchmark on the Pi 3
 
 This note records the first real performance measurement of the
-board-games project (`godot/board_games`, in `godot-tetris` — the
+board-games project (`godot/board_games`, in `godot-tetris` - the
 collection `solitaire_godot3` was split from) on the Raspberry Pi 3
 Model B. It answers a narrower question than the GPU
 compatibility notes: the Pi 3 GPU cannot run Godot 4, but perhaps the game's
@@ -11,15 +11,15 @@ The result is mixed:
 
 | Configuration | Measured result | Interpretation |
 |---|---:|---|
-| Spider at 1280×800 | about **3–6 FPS** | Not usable |
-| Spider resized to 480×320 | about **24–28 FPS** | Borderline but plausible for turn-based cards |
-| Klondike direct scene at 480×320 | about **25 FPS** | Consistent supporting measurement |
-| Exported process memory | about **287–300 MiB RSS** | Fits in 1 GB, but leaves limited headroom |
-| Exported process CPU at 480×320 | about **240–275%** | Roughly 2.4–2.75 of the 4 Cortex-A53 cores |
+| Spider at 1280x800 | about **3-6 FPS** | Not usable |
+| Spider resized to 480x320 | about **24-28 FPS** | Borderline but plausible for turn-based cards |
+| Klondike direct scene at 480x320 | about **25 FPS** | Consistent supporting measurement |
+| Exported process memory | about **287-300 MiB RSS** | Fits in 1 GB, but leaves limited headroom |
+| Exported process CPU at 480x320 | about **240-275%** | Roughly 2.4-2.75 of the 4 Cortex-A53 cores |
 
 The most important conclusion is that **software rendering is resolution
 limited in practice**. The same scene changes from unusable to potentially
-playable when the output is reduced from 1280×800 to 480×320.
+playable when the output is reduced from 1280x800 to 480x320.
 
 ## Why simple 2D is not free
 
@@ -62,13 +62,13 @@ Environment:
 - Mesa 26.2.8
 - `LIBGL_ALWAYS_SOFTWARE=1`
 - Godot 4.8 compatibility renderer through Mesa `llvmpipe`
-- Xvfb at 1280×800
+- Xvfb at 1280x800
 - audio driver disabled for the benchmark
 - `--print-fps` used for per-second FPS reporting
 
 The normal game-select scene was launched first. Automated input opened the
 Spider game. After measuring at the default size, the window was resized to
-480×320 to model a future low-resolution/Game HAT build.
+480x320 to model a future low-resolution/Game HAT build.
 
 This is not a perfect production measurement:
 
@@ -81,13 +81,13 @@ This is not a perfect production measurement:
   fully used core. The Pi 3 has 400% total theoretical CPU capacity across
   four cores.
 
-## 1280×800 result
+## 1280x800 result
 
-After Spider loaded at the menu-driven 1280×800 size, the FPS settled mostly
+After Spider loaded at the menu-driven 1280x800 size, the FPS settled mostly
 in the low single digits:
 
 ```text
-Project FPS: 3–6, commonly about 5
+Project FPS: 3-6, commonly about 5
 ```
 
 This is not usable for interactive play. It is also a warning against
@@ -104,13 +104,13 @@ DisplayServer.window_set_size(Vector2i(1280, 800))
 So a stock build will enter the unsuitable configuration even when attached
 to a smaller display unless a Pi-specific low-resolution path is added.
 
-## 480×320 result
+## 480x320 result
 
-After resizing the same running Spider scene to 480×320, the stable FPS
+After resizing the same running Spider scene to 480x320, the stable FPS
 samples were generally:
 
 ```text
-Project FPS: 24–28
+Project FPS: 24-28
 ```
 
 A separate supporting measurement launched the Klondike scene directly
@@ -118,38 +118,38 @@ through the Godot runtime with the exported PCK and the GLES renderer variant.
 It produced approximately:
 
 ```text
-Project FPS: 25–26
+Project FPS: 25-26
 ```
 
-For turn-based card and board games, 24–28 FPS is potentially acceptable.
+For turn-based card and board games, 24-28 FPS is potentially acceptable.
 It is not smooth desktop-class performance, but card selection and dragging
 do not inherently require 60 FPS. Input latency and drag smoothness still
 need hands-on verification.
 
-The 480×320 result represents a hypothetical low-resolution build. It does
+The 480x320 result represents a hypothetical low-resolution build. It does
 not mean the current unmodified export will perform this way, because the
-menu currently forces 1280×800.
+menu currently forces 1280x800.
 
 ## Memory and CPU cost
 
 The exported process peaked at approximately:
 
 ```text
-307,512 KiB RSS at 1280×800
-293,612 KiB RSS after resizing to 480×320
+307,512 KiB RSS at 1280x800
+293,612 KiB RSS after resizing to 480x320
 ```
 
-That is about 287–300 MiB. Memory alone does not rule the Pi 3 out, although
+That is about 287-300 MiB. Memory alone does not rule the Pi 3 out, although
 it is significant on a 1 GB device once the OS, compositor, audio stack,
 browser-like Firebase/WebRTC dependencies, and other processes are included.
 
 CPU use remained high even after resizing:
 
 ```text
-approximately 240–275% CPU
+approximately 240-275% CPU
 ```
 
-That is roughly 2.4–2.75 Cortex-A53 cores, or 60–69% of the Pi 3's total
+That is roughly 2.4-2.75 Cortex-A53 cores, or 60-69% of the Pi 3's total
 four-core CPU capacity, used largely for rasterization. This has several
 consequences:
 
@@ -168,8 +168,8 @@ At the same time, do not treat the lack of advanced rendering features as
 proof that Pi 3 performance is solved. The measurements show a hard
 resolution/CPU tradeoff:
 
-- **480×320:** plausible enough to prototype and evaluate interactively
-- **1280×800:** not viable in the measured configuration
+- **480x320:** plausible enough to prototype and evaluate interactively
+- **1280x800:** not viable in the measured configuration
 - **60 FPS:** unlikely
 - **low power / cool sustained operation:** questionable because CPU use is
   high even when the scene is visually simple
@@ -187,15 +187,15 @@ hardware:
 
 1. Run `godot/tripeaks_godot3/` on the physical display path and compare
    FPS, CPU, RSS, temperature, frequency, and throttling logs. (Both
-   `tripeaks_godot3` and the Godot 4 A/B project were later removed —
+   `tripeaks_godot3` and the Godot 4 A/B project were later removed -
    the TriPeaks code merged into `godot/board_games_godot3/rust`. The
    scene-matched Godot 4 A/B project `godot/tripeaks_godot4/` was removed;
    its test case and setup notes are preserved in `godot-tetris`'s
    `docs/technical/deploy_targets/raspberry_pi/gles3_vs_gles2/TRIPEAKS_GODOT4_TEST_CASE.MD`.)
 2. Build a release-profile ARM64 export rather than using the current debug
    artifact.
-3. Add a real low-resolution Pi/handheld mode instead of forcing 1280×800.
-4. Measure actual card dragging and menu interaction at 480×320.
+3. Add a real low-resolution Pi/handheld mode instead of forcing 1280x800.
+4. Measure actual card dragging and menu interaction at 480x320.
 5. Measure on the real HDMI/Wayland path, not only Xvfb.
 6. Record temperature, throttling, memory, and CPU during a full game.
 7. Test online play only after local interactive play is acceptable.
@@ -204,9 +204,9 @@ hardware:
 
 ## Related
 
-- [`gles3_vs_gles2/`](gles3_vs_gles2/) — why the Pi 3 GPU works only with
+- [`gles3_vs_gles2/`](gles3_vs_gles2/) - why the Pi 3 GPU works only with
   Godot 3's GLES2 generation, not any Godot 4 renderer
-- [`GODOT4_GPU_INCOMPATIBILITY.MD`](GODOT4_GPU_INCOMPATIBILITY.MD) — the
+- [`GODOT4_GPU_INCOMPATIBILITY.MD`](GODOT4_GPU_INCOMPATIBILITY.MD) - the
   hardware/API incompatibility evidence and smoke-test results
-- [`RASPBERRY_PI_3.MD`](RASPBERRY_PI_3.MD) — overall Pi 3 deploy-target
+- [`RASPBERRY_PI_3.MD`](RASPBERRY_PI_3.MD) - overall Pi 3 deploy-target
   assessment

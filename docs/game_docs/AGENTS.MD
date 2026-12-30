@@ -1,4 +1,4 @@
-# AGENTS.md — game_docs
+# AGENTS.md - game_docs
 
 See `README.MD` in this folder for the human-readable description of
 these docs. This file holds the conventions for creating and updating
@@ -8,12 +8,12 @@ them.
 
 ```
 docs/game_docs/
-  gdd/     <GAME>.MD   — business/user-facing design doc
-  tech/    <GAME>.MD   — high-level implementation notes
+  gdd/     <GAME>.MD   - business/user-facing design doc
+  tech/    <GAME>.MD   - high-level implementation notes
 ```
 
 One file per game or project, named after the project directory
-(`godot/solitaire_godot3` → `SOLITAIRE.MD`). When a new game is
+(`godot/solitaire_godot3` -> `SOLITAIRE.MD`). When a new game is
 added under `godot/`, add a matching pair.
 
 ## GDD guidelines (`gdd/`)
@@ -27,7 +27,7 @@ added under `godot/`, add a matching pair.
   Functionality may be described in user terms ("play online against a
   friend," "host or join a game") but never by its implementation (no
   WebRTC, GDNative, etc.).
-- **Length:** roughly one page. High-level only — no tuning values,
+- **Length:** roughly one page. High-level only - no tuning values,
   exact mechanics tables, or implementation specifics.
 - **Tone:** marketing/design register, not engineering.
 
@@ -46,4 +46,4 @@ added under `godot/`, add a matching pair.
 ## Cross-references
 
 Each tech doc links to its GDD. Do **not** add links from the GDD back
-to the tech doc — keep the GDD clean of implementation pointers.
+to the tech doc - keep the GDD clean of implementation pointers.

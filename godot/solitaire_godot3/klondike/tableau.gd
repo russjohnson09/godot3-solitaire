@@ -3,7 +3,7 @@ extends Control
 ## All seven Klondike tableau columns in one scene. Owns the exact
 ## column positions (7 across, 16px margins, 12px gaps) and the
 ## shared row step so card rows line up across piles; the row step
-## shrinks to fit the tallest pile — 19 cards is the real maximum
+## shrinks to fit the tallest pile - 19 cards is the real maximum
 ## (6 buried under a full 13-card King-to-Ace run), and the area is
 ## sized so even 20 rows would fit.
 ##

@@ -94,7 +94,7 @@ func _run() -> void:
 
 	# Foundation retreat: a foundation top card may move back to the
 	# tableau. In the debug position the hearts foundation is full
-	# (King on top) and tableau pile 1 is empty — a King fills an
+	# (King on top) and tableau pile 1 is empty - a King fills an
 	# empty column.
 	core.debug_one_move_from_win()
 	_check(core.pick_foundation(1), "pick King of Hearts off its foundation")
@@ -113,7 +113,7 @@ func _run() -> void:
 
 	# Board input path in click mode: a press on the foundation slot
 	# showing hearts (slot 1) picks its top card, and a press on the
-	# empty tableau pile 1 slot drops it there — foundation retreat
+	# empty tableau pile 1 slot drops it there - foundation retreat
 	# end-to-end through the scene's signal wiring.
 	main._drag_mode = false
 	var press := InputEventMouseButton.new()
@@ -135,7 +135,7 @@ func _run() -> void:
 
 	# A click on the picked foundation's own pile can never drop
 	# there, so the press falls through to the pick and toggles the
-	# selection off — the same click model the tableau uses.
+	# selection off - the same click model the tableau uses.
 	main._on_foundation_input(press, 1)
 	main._on_foundation_input(press, 1)
 	_check(not core.has_selection(), "re-clicking the picked foundation clears the pick")
@@ -190,7 +190,7 @@ func _run() -> void:
 
 	# Debug menu: the top bar's Debug button opens a popup holding the
 	# moved Autoplay toggle and "Force end game", which installs the
-	# fully revealed endgame the auto check test above needs — one
+	# fully revealed endgame the auto check test above needs - one
 	# waste card still to place on the tableau.
 	var debug_button: Button = main.get_node("VBox/TopBar/DebugButton")
 	_check(debug_button != null, "DebugButton present in the top bar")
@@ -230,8 +230,8 @@ func _run() -> void:
 	_check(won_flag[0] == true, "forced endgame win fires game_over")
 
 	# Touch UI (phone): _apply_touch_ui grows the top-bar and
-	# overlay controls — bigger fonts plus a finger-sized minimum
-	# height — and the top bar is an HFlowContainer so the grown
+	# overlay controls - bigger fonts plus a finger-sized minimum
+	# height - and the top bar is an HFlowContainer so the grown
 	# controls wrap onto a second row instead of clipping. The
 	# headless host isn't a touchscreen, so it is applied
 	# explicitly here.

@@ -1,6 +1,6 @@
 # Windows as a deploy target
 
-Secondary target: **Windows x86_64 desktop** — also the natural dev
+Secondary target: **Windows x86_64 desktop** - also the natural dev
 platform on a Windows machine.
 
 ## Build the GDNative library
@@ -10,14 +10,14 @@ platform on a Windows machine.
 ```
 
 A host `cargo build` produces `rust/target/debug/
-solitaire_godot3.dll`, staged to `bin/solitaire_godot3.dll` — the
+solitaire_godot3.dll`, staged to `bin/solitaire_godot3.dll` - the
 gdnlib's `Windows.64` entry. Release exports should use a release
 build (`cargo build --release`, copy `release/solitaire_godot3.dll`
 to the same path).
 
 ## Export preset settings
 
-`export_presets.cfg` is gitignored — create a Windows preset with:
+`export_presets.cfg` is gitignored - create a Windows preset with:
 
 | Field | Value |
 |---|---|
@@ -34,15 +34,15 @@ godot --path godot/solitaire_godot3 --export "Windows Desktop" dist/klondike-win
 ```
 
 The export places `solitaire_godot3.dll` (the gdnlib dependency)
-next to the exe automatically — ship all three files together.
+next to the exe automatically - ship all three files together.
 
 ## Constraints and risks
 
 - Window is resizable; the layout fits cards to the BoardArea width
-  (`_compute_layout`), so arbitrary aspect ratios work — landscape
+  (`_compute_layout`), so arbitrary aspect ratios work - landscape
   is the intended shape.
 - Card textures are mipmapped; fullscreen on a hi-DPI monitor
-  samples near base resolution, a smaller window samples a mip —
+  samples near base resolution, a smaller window samples a mip -
   no per-target settings needed.
 
 ## What to verify

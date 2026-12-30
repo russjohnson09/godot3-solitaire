@@ -19,7 +19,7 @@ which is face-up; deeper cards flip over as they are exposed.
 ### Foundations (4 piles)
 
 - One per suit: ♠ ♡ ♢ ♣
-- Built Ace → King by suit (A, 2, 3, …, K)
+- Built Ace -> King by suit (A, 2, 3, ..., K)
 
 ### Stock & Waste
 
@@ -29,7 +29,7 @@ which is face-up; deeper cards flip over as they are exposed.
 
 ### Reserved Cells (optional)
 
-- Some variants allow 1–4 reserve cells for single-card storage. This repository's implementation does not use reserve cells.
+- Some variants allow 1-4 reserve cells for single-card storage. This repository's implementation does not use reserve cells.
 
 ## 3. Moves
 
@@ -54,17 +54,17 @@ which is face-up; deeper cards flip over as they are exposed.
 
 ### From Foundation to Tableau
 
-- A foundation's top card may move back onto the tableau ("foundation retreat"), subject to the usual tableau placement rules. This is a per-front-end option — `GameConfig::allow_foundation_retreat` — off in the core's default config but enabled by the Godot 3 board (`solitaire_godot3`'s klondike module).
+- A foundation's top card may move back onto the tableau ("foundation retreat"), subject to the usual tableau placement rules. This is a per-front-end option - `GameConfig::allow_foundation_retreat` - off in the core's default config but enabled by the Godot 3 board (`solitaire_godot3`'s klondike module).
 
 ## 4. Win Condition
 
-- All 52 cards have been moved to the four foundation piles, each built Ace→King by suit.
+- All 52 cards have been moved to the four foundation piles, each built Ace->King by suit.
 
 ## 5. How This Repository Implements It
 
 - `klondike_core` crate holds all rules: `KlondikeGame`, `GameConfig`, `Source`, move rules, and undo (`KlondikeGame::undo`).
 - The Godot 3 front-end (`godot/solitaire_godot3`, `klondike/board.tscn`) translates clicks into core API calls through the `KlondikeCore` GDNative node: click a card to pick it up, click a destination pile to drop it, click the stock to draw. Toolbar buttons provide new game, undo, seed entry, and settings.
-- AI: a simple greedy autoplay AI lives in `klondike_core/src/ai.rs`, and `src/solver.rs` + `src/seeds.rs` rate deals by autoplay result (`src/bin/find_easy_seeds.rs` scans a seed range for easy deals — see `EASY_SEEDS.MD`).
+- AI: a simple greedy autoplay AI lives in `klondike_core/src/ai.rs`, and `src/solver.rs` + `src/seeds.rs` rate deals by autoplay result (`src/bin/find_easy_seeds.rs` scans a seed range for easy deals - see `EASY_SEEDS.MD`).
 - Shuffle: `SplitMix64` seeded shuffle for new games.
 - 29 integration tests over hand-built positions (`tests/game_tests.rs`), 14 autoplay tests, 4 solver tests, 2 seed-rating tests, and 3 fun-fact tests.
 

@@ -65,7 +65,7 @@ under `godot/solitaire_godot3/assets/cards/`. All are dedicated to the public do
 
 The following card back SVGs from Wikimedia Commons' OpenClipart collection
 are also CC0 / public domain. The Godot board loads them as the face-down
-card texture — `Back01.svg` by default, chosen by the board's Settings
+card texture - `Back01.svg` by default, chosen by the board's Settings
 "Card back" option (see `klondike/card.gd`).
 
 | File | Source | License |
@@ -81,10 +81,10 @@ card texture — `Back01.svg` by default, chosen by the board's Settings
 
 These files live in `godot/solitaire_godot3/assets/cards/` inside the solitaire_godot3 Godot 3 project (`res://assets/cards/`).
 
-Additional OpenClipart card backs (Back09.svg–Back10.svg) are available in
+Additional OpenClipart card backs (Back09.svg-Back10.svg) are available in
 the same Wikimedia Commons category
 (<https://commons.wikimedia.org/wiki/Category:OpenClipart_playing_card_backs>)
-but have not been downloaded yet — add their rows here and the SVGs to
+but have not been downloaded yet - add their rows here and the SVGs to
 `godot/solitaire_godot3/assets/cards/` to complete the set.
 
 ## Alternative Card Front Deck
@@ -121,7 +121,7 @@ pattern used by the game (see `Card::svg_filename` in `core/src/card.rs`).
 - File names follow the pattern `{Rank}_of_{Suit}.svg` (e.g. `Ace_of_Spades.svg`,
   `10_of_Hearts.svg`), matching `Card::svg_filename` in `core/src/card.rs`.
 - The `solitaire_godot3` Godot project renders cards from these SVGs
-  (imported at `svg/scale=0.5` — see
+  (imported at `svg/scale=0.5` - see
   `docs/technical/deploy_targets/raspberry_pi/GPU_USE.MD`).
 - To refresh these files, run the `klondike_update_cards` binary
   (`cargo run --manifest-path rust/klondike/Cargo.toml -p klondike_update_cards`
@@ -130,7 +130,7 @@ pattern used by the game (see `Card::svg_filename` in `core/src/card.rs`).
   responses with backoff and retries. See "Updating the card SVGs" in
   `rust/klondike/README.MD`.
 - **Wikimedia rate-limits aggressively.** upload.wikimedia.org now
-  throttles bursts hard (HTTP 429, sometimes with `Retry-After: 600`) —
+  throttles bursts hard (HTTP 429, sometimes with `Retry-After: 600`) -
   widely reported as a response to increased server costs from AI-driven
   traffic. When fetching files by hand (e.g. the pending Back09/Back10),
   space downloads seconds apart rather than looping, and expect to wait

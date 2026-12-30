@@ -109,7 +109,7 @@ build_android() {
 	export ANDROID_NDK_VERSION="$(basename "$ndk")"
 
 	# bindgen drives the host's libclang, which doesn't know the NDK
-	# clang's builtin header dir (stdbool.h & friends) — point it there,
+	# clang's builtin header dir (stdbool.h & friends) - point it there,
 	# and pass the ABI's versioned target triple or the NDK sysroot
 	# headers bail out on "unversioned target triples".
 	local clang_include

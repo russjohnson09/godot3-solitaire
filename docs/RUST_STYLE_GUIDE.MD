@@ -2,7 +2,7 @@
 
 This document is the central style guide and best-practices reference for all Rust code in this monorepo. It supplements per-crate `AGENTS.md` files and the shared workflow guidance in the root `AGENTS.MD`.
 
-> **Scope:** every crate under `rust/` — core game logic and standalone tools — plus the Godot 3 GDNative crate under `godot/solitaire_godot3/rust`.
+> **Scope:** every crate under `rust/` - core game logic and standalone tools - plus the Godot 3 GDNative crate under `godot/solitaire_godot3/rust`.
 
 ## 1. Toolchain
 
@@ -46,11 +46,11 @@ Run `cargo fmt --all -- --check` on every change; CI fails on unformatted code.
 
 Every workspace enables clippy with warnings promoted to errors. Each
 workspace root declares the lint set once in its `[workspace.lints]`
-table — each `rust/<project>/Cargo.toml` declares its own copy; member
+table - each `rust/<project>/Cargo.toml` declares its own copy; member
 crates opt in with `[lints] workspace = true`:
 
 ```toml
-# <workspace-root>/Cargo.toml — shared by that workspace's members
+# <workspace-root>/Cargo.toml - shared by that workspace's members
 [workspace.lints.rust]
 unsafe_code = "warn"
 
@@ -77,9 +77,9 @@ allow-panic-in-tests = true
 
 Rules:
 - `all = "warn"` minimum; Tier A crates (core game logic) may additionally enable `pedantic`.
-- Treat `unwrap_used`, `expect_used`, and `panic` as warnings in production code — with `-D warnings` in CI they are hard errors.
-- The `allow-*-in-tests` flags only exempt `#[test]` functions and `#[cfg(test)]` code. Helper functions in `tests/` files that are not `#[test]` are still linted — return `Option`/`Result` and unwrap at the call site, or use `assert!`.
-- Never silence warnings with `#[allow(...)]` on production code — fix the root cause instead (see root `AGENTS.MD`, step 7).
+- Treat `unwrap_used`, `expect_used`, and `panic` as warnings in production code - with `-D warnings` in CI they are hard errors.
+- The `allow-*-in-tests` flags only exempt `#[test]` functions and `#[cfg(test)]` code. Helper functions in `tests/` files that are not `#[test]` are still linted - return `Option`/`Result` and unwrap at the call site, or use `assert!`.
+- Never silence warnings with `#[allow(...)]` on production code - fix the root cause instead (see root `AGENTS.MD`, step 7).
 - `unsafe` is `warn`; avoid it outside Godot GDNative boilerplate (`init`/`register_with`) where `gdnative` requires it.
 - Add new clippy lints only with a `clippy.toml` exception justified in a comment.
 - See `docs/technical/CLIPPY_TOML.MD` for the full clippy.toml reference.
@@ -87,7 +87,7 @@ Rules:
 ## 4. Error handling
 
 - Propagate errors with `Result` and `?`. Avoid `.unwrap()` / `.expect()` / `.panic!()` in production code.
-- Tests may use `.unwrap()`/`.expect()` inside `#[test]` functions and `#[cfg(test)]` modules (covered by the test `clippy.toml` exceptions), but prefer `expect` with a message where the failure mode matters. Non-`#[test]` helpers in `tests/` files are linted normally — see §3.
+- Tests may use `.unwrap()`/`.expect()` inside `#[test]` functions and `#[cfg(test)]` modules (covered by the test `clippy.toml` exceptions), but prefer `expect` with a message where the failure mode matters. Non-`#[test]` helpers in `tests/` files are linted normally - see section 3.
 - Preserve existing error types and public signatures unless explicitly asked to change them.
 - For fallible Godot bindings / FFI, return `Result` across the Rust boundary and translate to Godot-compatible types at the edge.
 
@@ -100,7 +100,7 @@ Rules:
 | **Doc comments** | Every `pub` item gets `///` docs. Crate roots get `//!` module docs describing purpose and public API surface. |
 | **Tests** | Unit tests live next to code (`#[cfg(test)] mod tests`). Integration tests go in `tests/`. Name tests descriptively (`test_<behavior>_<expected>`). Add a `// BUG NOTE:` comment above a test that encodes a known discrepancy. |
 | **`unsafe`** | Avoid. If required (godot-rust boilerplate, FFI), isolate it in a small module with a safety comment and a `#[allow(unsafe_code)]` at the module level only. |
-| **Dependencies** | Do not add new `Cargo.toml` dependencies without an explicit request. Prefer reusing existing workspace deps; see `docs/REDUCE_DUPLICATE_DEPS.MD`. Licenses must be permissive — see below. |
+| **Dependencies** | Do not add new `Cargo.toml` dependencies without an explicit request. Prefer reusing existing workspace deps; see `docs/REDUCE_DUPLICATE_DEPS.MD`. Licenses must be permissive - see below. |
 
 ### Dependency licenses
 
@@ -109,21 +109,21 @@ dependency licenses are a shipping concern, not just a code concern.
 
 - **Permissive licenses only:** MIT, Apache-2.0, BSD-2/3-Clause,
   ISC, Zlib, Unicode-3.0, CC0-1.0. All are fine for commercial use.
-- **Avoid for shipped code:** GPL/AGPL/LGPL (copyleft — GPL would force
+- **Avoid for shipped code:** GPL/AGPL/LGPL (copyleft - GPL would force
   the whole binary open; AGPL reaches over a network), SSPL, BUSL,
   Commons Clause, "free for non-commercial use", or anything without
   an explicit license file (unlicensed = all rights reserved).
-- **Dual-licensed crates** (e.g. `Apache-2.0 OR MIT`) are fine —
+- **Dual-licensed crates** (e.g. `Apache-2.0 OR MIT`) are fine -
   pick the more convenient arm, and keep the license text in the
   crate's source for attribution.
 - **Check the whole tree, not just the direct dep.** `cargo tree`
   shows the resolved graph; `cargo-deny` (`cargo deny check licenses`)
   or `cargo about` can audit it. A permissive direct dep can pull in
   a copyleft transitive dep.
-- **Vendored / git deps** need the same check — look at the license
+- **Vendored / git deps** need the same check - look at the license
   in the source, not the crates.io metadata (which is sometimes wrong
   or missing for git deps).
-- **Assets are separate** — this section covers Rust crates only;
+- **Assets are separate** - this section covers Rust crates only;
   images/audio/fonts follow the provenance rules in `AGENTS.MD` and
   `docs/FREE_SOUNDS_AND_IMAGES.MD`.
 - **When in doubt, don't add it.** Ask the maintainer or implement the
@@ -142,12 +142,12 @@ Rust-specific notes:
   the data flow; a short `.map()`/`.filter()` is fine, a five-stage
   `.flat_map().fold().collect()` puzzle is not.
 - Use `let` bindings to name intermediate values instead of nesting calls:
-  `let cleared = board.clear_lines();` then use `cleared` — don't repeat a
+  `let cleared = board.clear_lines();` then use `cleared` - don't repeat a
   complex expression to avoid a variable.
 - Match on enums instead of chaining `if x == Variant::A` comparisons when
   the set of cases is known; keep `match` arms small enough to read at a
   glance.
-- `impl` blocks and `pub fn` signatures are part of the readable surface —
+- `impl` blocks and `pub fn` signatures are part of the readable surface -
   group related methods, and don't expose helpers that exist only to make a
   call site shorter.
 - When a `#[cfg(test)]` helper grows complex, that's a sign the production
@@ -157,8 +157,8 @@ Rust-specific notes:
 
 Every game follows the **core + front-end split**:
 
-- `core/` — display-independent Rust logic (rules, state, events). No GUI/audio deps where practical.
-- `godot/solitaire_godot3/rust` — the Godot 3 GDNative (`cdylib`) over the solitaire cores (one module per game).
+- `core/` - display-independent Rust logic (rules, state, events). No GUI/audio deps where practical.
+- `godot/solitaire_godot3/rust` - the Godot 3 GDNative (`cdylib`) over the solitaire cores (one module per game).
 
 Members are declared in a root `Cargo.toml` per project; excluded crates (extension cdylibs, Android builds, bare-metal GBA) keep their own workspace or none, listed in `exclude`.
 
@@ -172,14 +172,14 @@ cargo check --manifest-path rust/<project>/Cargo.toml --tests
 
 ## 7. Verification before committing
 
-1. `cargo fmt --all -- --check` — formatting clean
-2. `cargo clippy --all-targets -- -D warnings` — no warnings
-3. `cargo test --workspace` — all tests pass (run per relevant workspace)
+1. `cargo fmt --all -- --check` - formatting clean
+2. `cargo clippy --all-targets -- -D warnings` - no warnings
+3. `cargo test --workspace` - all tests pass (run per relevant workspace)
 4. Fix root causes of compiler errors; do not silence with `#[allow(...)]`
 5. Commit all changes made during the session (root `AGENTS.MD` git hygiene)
 
 ## 8. References
 
-- Root `AGENTS.MD` — monorepo-wide workflow, git hygiene, OpenCode/OpenRouter integration
-- Root `AGENTS.MD` — repo-wide workflow, branching, and GDScript conventions
-- `docs/technical/CLIPPY_TOML.MD` — the `allow-*-in-tests` carve-outs and where the files live
+- Root `AGENTS.MD` - monorepo-wide workflow, git hygiene, OpenCode/OpenRouter integration
+- Root `AGENTS.MD` - repo-wide workflow, branching, and GDScript conventions
+- `docs/technical/CLIPPY_TOML.MD` - the `allow-*-in-tests` carve-outs and where the files live

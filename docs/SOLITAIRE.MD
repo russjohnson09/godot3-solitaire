@@ -1,4 +1,4 @@
-# Solitaire — Variants
+# Solitaire - Variants
 
 This repository holds the offline solitaire games split out of
 `godot-tetris`. One game is currently ported:

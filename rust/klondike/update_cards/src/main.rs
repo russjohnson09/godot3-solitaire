@@ -1,10 +1,10 @@
-//! `klondike_update_cards` — refresh the 52 card SVGs in `godot/solitaire_godot3/assets/cards/`.
+//! `klondike_update_cards` - refresh the 52 card SVGs in `godot/solitaire_godot3/assets/cards/`.
 //!
 //! The download list (file name + source URL for every card) is parsed
 //! from the table in `docs/ASSETS_USED.MD`, so this binary stays in sync
 //! with the documented assets instead of carrying its own copy of the
-//! URLs. Downloads are paced — by default at most one card every
-//! 5 seconds — and HTTP 429 (rate limited) responses are honoured: the
+//! URLs. Downloads are paced - by default at most one card every
+//! 5 seconds - and HTTP 429 (rate limited) responses are honoured: the
 //! `Retry-After` header is waited out when present, otherwise an
 //! exponential backoff is used, and the same card is then retried.
 

@@ -13,10 +13,10 @@ For the broader API-generation explanation, see
 
 | Configuration | Result |
 |---|---|
-| Native VideoCore IV / VC4 driver | **Fails** — no OpenGL 3.3 or OpenGL ES 3.0 context |
-| Mesa `llvmpipe` software rendering | **Starts** — GLES 3.2 is emulated on the Cortex-A53 CPU |
+| Native VideoCore IV / VC4 driver | **Fails** - no OpenGL 3.3 or OpenGL ES 3.0 context |
+| Mesa `llvmpipe` software rendering | **Starts** - GLES 3.2 is emulated on the Cortex-A53 CPU |
 | GPU-accelerated Godot 4 on Pi 3 | **Not possible** with current hardware/driver/API support |
-| Usable gameplay performance | **Partially measured** — unusable at 1280×800, borderline at 480×320; interactive/release performance still unproven |
+| Usable gameplay performance | **Partially measured** - unusable at 1280x800, borderline at 480x320; interactive/release performance still unproven |
 
 ## Graphics API facts
 
@@ -97,8 +97,8 @@ actual board-game frame-rate, CPU, and memory numbers, see
 
 ## Consequences for this project
 
-(Measured against `godot/board_games` in `godot-tetris` — the collection
-`solitaire_godot3` was split from — but the GPU constraint applies to this
+(Measured against `godot/board_games` in `godot-tetris` - the collection
+`solitaire_godot3` was split from - but the GPU constraint applies to this
 project identically.)
 
 - The project cannot rely on GPU acceleration from VideoCore IV for a normal
@@ -128,7 +128,7 @@ Still required before accepting or rejecting the Pi 3 for gameplay:
 
 1. Measure startup time and interactive card dragging in a release build.
 2. Test the real HDMI/Wayland path rather than only Xvfb.
-3. Test the menu → game → rematch flow and networked play if local play looks
+3. Test the menu -> game -> rematch flow and networked play if local play looks
    viable.
 
 If software rendering is too slow, the realistic hardware choices are a

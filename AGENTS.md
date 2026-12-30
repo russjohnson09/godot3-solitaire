@@ -5,18 +5,18 @@ guidance for tasks across the codebase.
 
 This repo was split out of `godot-tetris`: the offline solitaire
 features (currently Klondike only) live here. The same conventions
-apply — when porting more solitaire games over, keep the structure
+apply - when porting more solitaire games over, keep the structure
 below.
 
 ## Repository structure
 
-- **`docs/`** – design documents and reference pages:
+- **`docs/`** - design documents and reference pages:
   `KLONDIKE_SOLITAIRE_RULES.MD` (game rules), `SOLITAIRE.MD` (family
   status), `RUST_STYLE_GUIDE.MD`, `game_docs/` (GDD + tech doc pairs
-  and drawio mockups — see `game_docs/AGENTS.MD`), `technical/`
+  and drawio mockups - see `game_docs/AGENTS.MD`), `technical/`
   (quality, clippy.toml, audio format rationale, Pi deploy targets),
   `assets/used/` (asset provenance).
-- **`rust/`** – Rust workspaces. Every project is its own workspace
+- **`rust/`** - Rust workspaces. Every project is its own workspace
   rooted at `rust/<game_name>/Cargo.toml`:
   ```
   rust/<game_name>/
@@ -24,11 +24,15 @@ below.
     core/         # game logic / state (rules, events)
     update_cards/ # card-art refresh CLI (klondike only, for now)
   ```
-  `rust/vendor/` holds patched `gdnative-core`/`gdnative-sys` copies —
+  `rust/vendor/` holds patched `gdnative-core`/`gdnative-sys` copies -
   see `rust/vendor/README.md` for the three patches (null-args fix,
   bindgen opaque-struct workaround, `native_call_cb` allowlist). The
   GDNative crate must patch to these, not to crates.io.
-- **`godot/`** – Godot 3.6 (GLES2) projects. `solitaire_godot3` is the
+  `rust/tools/` is a Rust project for repo tooling - binaries under
+  `src/bin/` (e.g. `create-release-keystore`). Repo scripts default to
+  Rust: implement new tooling here, and let `scripts/*.sh` be nothing
+  more than thin wrappers that `cargo run` the tool.
+- **`godot/`** - Godot 3.6 (GLES2) projects. `solitaire_godot3` is the
   Klondike project: scenes under `klondike/`, shared assets under
   `assets/`, and its GDNative crate under `godot/solitaire_godot3/rust/`.
 
@@ -86,12 +90,12 @@ apply to AI-generated code.
   `clippy::all`, `unwrap_used`, `expect_used`, `panic`); member crates
   opt in via `[lints] workspace = true` or declare stricter per-crate
   `[lints.clippy]` denies (klondike does the latter, including in
-  tests — see `rust/klondike/clippy.toml`).
+  tests - see `rust/klondike/clippy.toml`).
 
 ## Readability
 
 This repo prioritizes code a human can read top-to-bottom without
-decoding. When two versions are both correct, choose the clearer one —
+decoding. When two versions are both correct, choose the clearer one -
 not the shorter or cleverer one. Applies to every language in the repo
 (Rust, GDScript, shell, docs-adjacent tooling).
 
@@ -100,7 +104,7 @@ not the shorter or cleverer one. Applies to every language in the repo
   locals. A reader should not have to expand a name mentally.
 - **Small, single-purpose functions.** If a function needs a comment
   to explain its control flow, split it or rename it. Keep nesting
-  shallow — prefer early returns over deep `if`/`else` pyramids.
+  shallow - prefer early returns over deep `if`/`else` pyramids.
 - **Explicit over implicit.** Avoid dense one-liners, nested
   ternaries, chained pipelines that hide the data flow, and magic
   numbers (name them constants). The straightforward version is the
@@ -112,11 +116,14 @@ not the shorter or cleverer one. Applies to every language in the repo
 - **Match the file you're in.** Follow the surrounding naming,
   structure, and idioms. Don't introduce a new pattern in one file
   when the codebase already has an established one.
+- **ASCII only** in code and documentation - no unicode punctuation
+  (`->` not an arrow char, `x` not a multiplication sign, `-` not an
+  em/en dash). Convert rather than sprinkle unicode when editing.
 - **Don't be clever for its own sake.** No golfed code, no
   abbreviations for brevity, no "optimization" that obscures intent.
   Fast enough and readable beats fast.
 - **Docs track the code.** When you change behavior, update the
-  relevant doc comments/docs in the same edit — stale docs are worse
+  relevant doc comments/docs in the same edit - stale docs are worse
   than none.
 
 ## Rebuilding Godot extensions
@@ -124,10 +131,10 @@ not the shorter or cleverer one. Applies to every language in the repo
 Every Godot project in this repo is Godot 3.6 with GDNative. The
 `.gdnlib` loads the cdylib out of the project's `bin/` dir
 (`godot/solitaire_godot3/bin/libsolitaire_godot3.so`), staged there
-from the crate's `target/` output — so `cargo check`/`clippy`/`test`
+from the crate's `target/` output - so `cargo check`/`clippy`/`test`
 do **not** update what the editor runs. After any change that can
-affect the GDNative crate — the `solitaire_godot3` crate itself *or*
-a dependency it links (`klondike_core`) — finish by rebuilding and
+affect the GDNative crate - the `solitaire_godot3` crate itself *or*
+a dependency it links (`klondike_core`) - finish by rebuilding and
 restaging:
 
 ```bash
@@ -139,7 +146,7 @@ restaging:
 ```
 
 Build with `--no-default-features` (or `NO_DEFAULT_FEATURES=1` for
-build.sh) when no Godot 3 binary is on PATH — it builds against the
+build.sh) when no Godot 3 binary is on PATH - it builds against the
 vendored `gdnative_api.json` instead of regenerating it from
 `GODOT3`. Do this every time, not just when asked.
 
@@ -151,13 +158,13 @@ stages into `bin/arm32/` so it can't clobber the 64-bit `.so`.
 
 **Assume extensions are already built.** When testing or editing
 `godot/solitaire_godot3`, treat the GDNative `.so`/`.dll` under `bin/`
-as present. Not every environment pre-builds them — so if the `bin/`
+as present. Not every environment pre-builds them - so if the `bin/`
 library is missing, build it with the commands above before running
 the smoke tests or the editor.
 
 ## Godot 3 GDNative crate (`godot/solitaire_godot3/rust/`)
 
-All Godot work in this repo is Godot 3 (GDNative, GLES2 — chosen for
+All Godot work in this repo is Godot 3 (GDNative, GLES2 - chosen for
 the Raspberry Pi 3B in godot-tetris). The game cores live in one
 crate at `godot/solitaire_godot3/rust/` (`gdnative = "0.11.3"`, own
 workspace + `[patch.crates-io]` to `rust/vendor/`): one module per
@@ -170,8 +177,8 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   JSON at build time and needs `GODOT_BIN` (or `GODOT3`) pointing at
   a Godot 3.x binary; `cargo build --no-default-features` builds
   against the vendored `gdnative_api.json` instead (what
-  `rust-checks.yml` uses — no Godot 3 binary in CI).
-- The `.gdnlib` needs `Server.64=` in addition to `X11.64=` — the
+  `rust-checks.yml` uses - no Godot 3 binary in CI).
+- The `.gdnlib` needs `Server.64=` in addition to `X11.64=` - the
   Linux headless binary reports platform "Server".
 
 ## Godot 3 solitaire project (`godot/solitaire_godot3/`)
@@ -184,13 +191,13 @@ ported), all registered by a single `init` in `src/lib.rs` into one
 - **Entry point**: `main.tscn`/`main.gd` is a thin launcher that
   picks `klondike/board.tscn` on desktop and
   `klondike/board_android.tscn` on Android (the variant scene's
-  root just instances board.tscn — touch UI/safe area adapt in
+  root just instances board.tscn - touch UI/safe area adapt in
   board.gd via `_is_touch_ui()`/`_apply_safe_area()`); the board's
   "Menu" button and Esc-exit route back through it, while Android
-  Back quits at the top level. There is no game-select menu —
+  Back quits at the top level. There is no game-select menu -
   Klondike is the only game, and Android is the primary deploy
   target (see `docs/technical/deploy_targets/`).
-- **Fonts**: Godot 3 has no `font_size` theme item — sizes live in
+- **Fonts**: Godot 3 has no `font_size` theme item - sizes live in
   `DynamicFont` resources under `fonts/` (`lato_regular_*`,
   `lato_bold_*`, `imfell_*` per size), referenced by the theme and
   scene `custom_fonts/font` overrides. Scripts build a `DynamicFont`
@@ -205,8 +212,8 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   headless scripts.
 - **Screenshots**: `tools/capture_klondike_screenshots.tscn` renders
   the board to `screenshots/klondike/*.png` (fresh deal, in-progress,
-  win overlay — fixed `KLONDIKE_SCREENSHOT_SEED`, default 1). It needs
-  a real renderer — run it windowed (xvfb on Linux), not `-s`
+  win overlay - fixed `KLONDIKE_SCREENSHOT_SEED`, default 1). It needs
+  a real renderer - run it windowed (xvfb on Linux), not `-s`
   headless: the viewport readback blocks when nothing presents
   frames. `screenshots/` is committed; the Godot-3 API notes in the
   tool's header doc apply (`get_data()` + `flip_y()`, not
@@ -243,7 +250,7 @@ Conventions for new tests:
 
 - Do **not** use `:=` type inference in `.gd` files. It is a parse
   error ("Cannot infer the type of ...") whenever the right-hand side
-  is a `Variant` — which is what every GDNative `#[method]` returns,
+  is a `Variant` - which is what every GDNative `#[method]` returns,
   so any call into a Rust extension node breaks the script. Use an
   explicit type (`var count: int = core.tableau_len(pile)`) or a
   plain untyped `var x = ...` (Variant) instead.
@@ -255,7 +262,7 @@ Conventions for new tests:
   edited in the inspector. `klondike/card.tscn` (one card face) is
   the pattern to follow; plain `new()` is only acceptable for trivial
   one-off helpers like invisible click-catcher rects.
-- This is Godot **3.x** — do not use Godot 4 API names (e.g. Control
+- This is Godot **3.x** - do not use Godot 4 API names (e.g. Control
   position is `rect_position`, not `.position`; `custom_minimum_size`
   is `rect_min_size`). Wrong names fail silently on `.tscn`
   properties and as script errors on method calls, so verify against
@@ -265,8 +272,8 @@ Conventions for new tests:
   renders via `_draw()` gets `tool` on line 1 so the scene previews
   in the editor instead of showing an empty rect. The script must
   then handle "no bound core" (`Engine.editor_hint` / `core ==
-  null`): draw a static preview position from hardcoded data — never
-  call into a GDNative node that isn't there — and keep all input
+  null`): draw a static preview position from hardcoded data - never
+  call into a GDNative node that isn't there - and keep all input
   inert in the editor.
 
 ## Asset provenance docs (required)
@@ -281,17 +288,19 @@ adding or replacing assets.
 ## Branching
 
 `main` is the default branch and must not be committed or pushed to
-directly — all work goes through feature branches and PRs. If the
+directly - all work goes through feature branches and PRs, with
+**squash merges only** into `main`. If the
 working tree is on `main`, check out a new branch before committing;
 if it is already on a feature branch, keep using it rather than
-creating a new one. Commit and push often — just never directly on
+creating a new one. Commit and push often - just never directly on
 `main`.
 
 ## Commits
 
 Match the existing history style: short imperative subject lines.
-Do not commit generated artifacts (`target/`, `.import/`, `bin/*.so`,
-`export_presets.cfg`).
+Do not commit generated artifacts (`target/`, `.import/`, `bin/*.so`).
+`export_presets.cfg` is committed - its `keystore/*` fields must stay
+empty; never commit Android signing credentials.
 
 Commits made by Devin must use a per-commit identity so they are
 distinguishable from the human maintainer's commits. Do **not** set

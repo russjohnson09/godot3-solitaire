@@ -1,8 +1,8 @@
 # OGG vs WAV sound-effect delay in Godot
 
 Research notes for issue #79, which questions a claim added in
-PR #78 — `docs/assets/used/KENNEY_CASINO_AUDIO.MD` says the
-Kenney card-drop samples were "transcoded OGG → WAV … so card
+PR #78 - `docs/assets/used/KENNEY_CASINO_AUDIO.MD` says the
+Kenney card-drop samples were "transcoded OGG -> WAV ... so card
 drops play without Vorbis decode latency", implying WAV is
 *faster* than OGG in a way a player can hear.
 
@@ -13,27 +13,27 @@ per-trigger *delay* difference between OGG and WAV. Both formats
 live fully in RAM by the time `play()` is called, and both start
 sounding on the next audio-mix chunk. What differs is **CPU cost
 during playback**: OGG decodes Vorbis packets in real time on the
-mixer thread (~4–5× the mix cost of WAV in a 600-voice stress
+mixer thread (~4-5x the mix cost of WAV in a 600-voice stress
 test), while WAV just reads PCM frames. That cost is continuous,
-not a startup lag — for a handful of simultaneous SFX it is
+not a startup lag - for a handful of simultaneous SFX it is
 negligible even on phones, but it is why Godot's docs still
 recommend WAV for short, frequently-played effects.
 
 The delay fixed by PR #78 (issue #58) was real but only partly
-format-related — see "What actually caused the delay" below.
+format-related - see "What actually caused the delay" below.
 
 ## How Godot plays a sound, step by step
 
-1. **Load time.** `preload("res://….ogg")` reads the file when the
+1. **Load time.** `preload("res://....ogg")` reads the file when the
    script loads; the `AudioStream` then lives in RAM. For OGG the
-   whole *compressed* stream is kept in memory — Godot does not
+   whole *compressed* stream is kept in memory - Godot does not
    decode Vorbis at load (unlike Unity's "Decompress On Load"
    option, which Godot does not offer). For WAV the raw PCM is
    loaded as-is.
 2. **`play()` time.** The `AudioStreamPlayer` calls
    `instantiate_playback()`. For OGG that allocates a libvorbis
    DSP state and parses the three header packets (already in
-   RAM — see `_alloc_vorbis()` in
+   RAM - see `_alloc_vorbis()` in
    `modules/vorbis/audio_stream_ogg_vorbis.cpp`). This is a small
    setup cost, not a decode of the file. For WAV the playback
    object just points at the sample data.
@@ -41,7 +41,7 @@ format-related — see "What actually caused the delay" below.
    `play()` takes effect on the next chunk, then the chunk waits
    in the output buffer. `AudioStreamPlaybackOggVorbis::
    _mix_internal()` decodes packets into the mix buffer in real
-   time for the whole playback — that is where the extra CPU goes.
+   time for the whole playback - that is where the extra CPU goes.
 4. **Output latency.** What the player hears as "delay" is
    dominated by the output path: engine mix buffer
    (`audio/driver/output_latency`, ~15 ms default), OS audio
@@ -57,7 +57,7 @@ A real per-trigger hitch happens when a sound is `load()`ed (or
 `ResourceLoader.load()`ed) inside the play path: disk I/O plus
 resource import runs on the calling thread, synchronously. Godot
 caches loaded resources, so the symptom is "first play stutters,
-later plays are instant" — exactly the signature reported for
+later plays are instant" - exactly the signature reported for
 issue #58. On Android, slower storage and weaker CPUs make the
 same mistake more visible, which matches "more pronounced on
 Android".
@@ -71,24 +71,24 @@ right fix regardless of format.
 
 Checking the pre-#78 code (PR diff) against the two hypotheses:
 
-- **Klondike card drops** — the sounds were *already*
+- **Klondike card drops** - the sounds were *already*
   `preload()`ed (`PLACE_SOUNDS` held four `preload(
   "res://assets/audio/card-place-N.ogg")` entries). So the
   "assets were loaded in every time" hypothesis does not apply
-  here; there was no per-drop disk load. The OGG→WAV transcode
+  here; there was no per-drop disk load. The OGG->WAV transcode
   removed the decoder-init at `play()` and the real-time decode
-  on the mixer thread — a CPU saving, not the removal of a fixed
+  on the mixer thread - a CPU saving, not the removal of a fixed
   start delay.
-- **Other game SFX** — in the `godot-tetris` board-games project
+- **Other game SFX** - in the `godot-tetris` board-games project
   this note comes from, another sound player *synthesized* each
   knock in GDScript on the first event of that kind (caching the
-  stream afterwards). Generating a 0.09–0.18 s sample buffer in
+  stream afterwards). Generating a 0.09-0.18 s sample buffer in
   script on the main thread is a genuine first-play delay and the
   most plausible source of the reported lag. PR #78 replaced it
   with offline-generated WAVs
   (`tools/generate_checkers_sounds.gd`, in `godot-tetris`),
   preloaded and assigned at `_ready`.
-- **Android amplification** — higher OS/driver output latency
+- **Android amplification** - higher OS/driver output latency
   plus slower CPUs inflating the synthesis cost explains why the
   delay felt worse on Android, without needing an OGG-specific
   explanation.
@@ -102,12 +102,12 @@ Checking the pre-#78 code (PR diff) against the two hypotheses:
   repetitive SFX; OGG for music, speech, long effects.
   <https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html>
 - godot-proposals #1144 benchmark: 600 `AudioStreamPlayer`s,
-  audio-thread spikes ~17–19 ms with WAV vs ~80–85 ms with OGG —
-  ~4–5× sustained mix cost. Below the underrun threshold this is
+  audio-thread spikes ~17-19 ms with WAV vs ~80-85 ms with OGG -
+  ~4-5x sustained mix cost. Below the underrun threshold this is
   invisible; above it, OGG voices glitch, they don't start late.
   <https://github.com/godotengine/godot-proposals/issues/1144>
 - Godot forum (engine contributor mrcdk): streams are loaded into
-  RAM and decompressed/decoded *while playing* — OGG via
+  RAM and decompressed/decoded *while playing* - OGG via
   `AudioStreamPlaybackOggVorbis::_mix_internal()`, WAV via
   `AudioStreamPlaybackWAV::_mix_internal()`.
   <https://forum.godotengine.org/t/how-are-audio-streams-handled-in-internal-memory/108659>
@@ -129,15 +129,15 @@ Checking the pre-#78 code (PR diff) against the two hypotheses:
 - **Don't synthesize streams at play time.** Generate WAVs
   offline or in `_ready`, not on first use.
 - **WAV for short, frequent SFX; OGG for music/ambience.** This
-  is the docs-recommended split — for mixer-CPU and RAM/disk
-  reasons (~10× memory for decoded vs Vorbis-compressed audio),
+  is the docs-recommended split - for mixer-CPU and RAM/disk
+  reasons (~10x memory for decoded vs Vorbis-compressed audio),
   not trigger delay. For the four sub-second card drops, WAV
-  costs ~10× the bytes but removes all decode work — a fine
+  costs ~10x the bytes but removes all decode work - a fine
   trade, and the reason the PR #78 transcode is worth keeping.
   Transcode OGG sources with the `ogg-to-wav` subcommand of
-  `rust/script-tools` in the `godot-tetris` repo — it needs no
+  `rust/script-tools` in the `godot-tetris` repo - it needs no
   ffmpeg install and emits the spec's granule length exactly.
 - **On Android, treat residual delay as an output-latency
   problem**, not a format problem: `audio/driver/output_latency`
-  and `audio/driver/mix_rate` are the levers (smaller buffer →
+  and `audio/driver/mix_rate` are the levers (smaller buffer ->
   less delay but crackling risk on slow devices).

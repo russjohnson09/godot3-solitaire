@@ -10,7 +10,7 @@
 //! tests.
 //!
 //! Rules summary (see the docs file for variations and scoring):
-//! - Foundations build Ace → King in suit, one pile per suit.
+//! - Foundations build Ace -> King in suit, one pile per suit.
 //! - Tableau piles build downward in alternating colors; any valid
 //!   face-up descending alternating-color sequence may move as a unit.
 //! - Only a King-headed sequence may enter an empty tableau pile.
@@ -24,7 +24,7 @@
 //!
 //! The [`solver`] module adds an exact solver (via the `lonelybot`
 //! engine) that returns a complete winning line for deals it can
-//! represent — much stronger than the greedy player, but slower and
+//! represent - much stronger than the greedy player, but slower and
 //! limited to standard full-deck positions.
 //!
 //! The [`fun_facts`] module holds short, seeded solitaire fun facts

@@ -15,7 +15,7 @@ use crate::shuffle::{new_deck, shuffle_deck};
 pub const NUM_TABLEAU_PILES: usize = 7;
 pub const NUM_FOUNDATIONS: usize = 4;
 pub const CARDS_PER_FOUNDATION: usize = 13;
-/// Cards in the stock after a standard deal (52 − 28 tableau cards).
+/// Cards in the stock after a standard deal (52 - 28 tableau cards).
 pub(crate) const STOCK_DECK_CARDS: usize = 24;
 
 /// Index of a tableau pile, `0..NUM_TABLEAU_PILES`.
@@ -97,7 +97,7 @@ pub struct KlondikeGame {
 }
 
 /// True when `cards` (bottom first) is a descending, alternating-color
-/// run of face-up cards — the only shape movable as a tableau unit.
+/// run of face-up cards - the only shape movable as a tableau unit.
 pub fn is_valid_sequence(cards: &[Card]) -> bool {
     if cards.is_empty() || !cards.iter().all(|card| card.face_up) {
         return false;
@@ -186,8 +186,8 @@ impl KlondikeGame {
     }
 
     /// A debug position one move away from winning: 51 cards are on
-    /// the foundations and the only card not yet up — the King of
-    /// Spades, face-up on tableau pile 0 — completes the game with a
+    /// the foundations and the only card not yet up - the King of
+    /// Spades, face-up on tableau pile 0 - completes the game with a
     /// single [`move_to_foundation`](Self::move_to_foundation) call.
     /// The stock, waste, and remaining tableau piles are empty, and
     /// the move/pass counters and undo history start cleared.
@@ -221,8 +221,8 @@ impl KlondikeGame {
 
     /// A debug position one move away from the fully open endgame that
     /// [`can_auto_finish`](Self::can_auto_finish) gates: every card is
-    /// face-up, the stock is empty, and the only waste card — the 5 of
-    /// Hearts — still has to land on a tableau pile (it fits under the
+    /// face-up, the stock is empty, and the only waste card - the 5 of
+    /// Hearts - still has to land on a tableau pile (it fits under the
     /// 6 of Spades topping pile 0, while its own foundation wants the
     /// 4 of Hearts first, so it cannot go straight up). After that one
     /// [`move_to_tableau`](Self::move_to_tableau) the stock and waste
@@ -305,8 +305,8 @@ impl KlondikeGame {
         self.foundation_count() == NUM_FOUNDATIONS * CARDS_PER_FOUNDATION
     }
 
-    /// Lost when the foundations are incomplete and no legal action —
-    /// including drawing or redealing the stock — remains.
+    /// Lost when the foundations are incomplete and no legal action -
+    /// including drawing or redealing the stock - remains.
     pub fn is_lost(&self) -> bool {
         !self.is_won() && !self.has_legal_moves()
     }
@@ -424,7 +424,7 @@ impl KlondikeGame {
     /// Clones the position (piles, config, counters) with an empty undo
     /// history. Search/AI code only needs the position to simulate
     /// moves; cloning the history would make every simulation copy one
-    /// full snapshot per move made so far — cost that grows without
+    /// full snapshot per move made so far - cost that grows without
     /// bound in a long-running game and eventually makes each
     /// simulated move slower than the last.
     pub(crate) fn clone_without_history(&self) -> KlondikeGame {
@@ -534,7 +534,7 @@ impl KlondikeGame {
             .enumerate()
             // Whole-pile relocation into an empty pile is a legal move
             // (move_to_tableau allows it) but changes nothing, so it
-            // must not count as a remaining action — otherwise a lone
+            // must not count as a remaining action - otherwise a lone
             // King could shuffle between empty columns forever and the
             // game would never be lost.
             .filter(|&(dst, dest)| dst != src && !(start == 0 && dest.is_empty()))

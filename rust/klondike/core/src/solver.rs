@@ -3,7 +3,7 @@
 //! Unlike the greedy [`Autoplay`](crate::ai::Autoplay) player, this
 //! module runs a real depth-first search over the deal's state space
 //! (with transposition tables and dominance pruning) and returns a
-//! complete winning line — or reports that the deal is unsolvable,
+//! complete winning line - or reports that the deal is unsolvable,
 //! the search budget ran out, or the position cannot be handed to the
 //! engine at all.
 //!
@@ -25,7 +25,7 @@
 //! [`KlondikeGame::stock_template`](crate::game::KlondikeGame));
 //! anything else returns [`SolveStatus::Unsupported`].
 //!
-//! Solving is CPU-bound and can take a while on hard deals — use
+//! Solving is CPU-bound and can take a while on hard deals - use
 //! [`solve_line_with_budget`] on memory- or latency-constrained
 //! targets (e.g. mobile) and apply the returned moves incrementally
 //! with [`apply_move`](crate::ai::apply_move).
@@ -49,7 +49,7 @@ use crate::game::{KlondikeGame, NUM_TABLEAU_PILES, STOCK_DECK_CARDS};
 /// Default cap on solver state visits for [`solve_line`]. The engine
 /// checks the budget once per visited state; ~1M visits is well under
 /// a second on desktop hardware but may still be too slow for a phone
-/// — pass a smaller budget there.
+/// - pass a smaller budget there.
 pub const DEFAULT_SOLVE_BUDGET: usize = 1_000_000;
 
 /// Outcome of a [`solve_line`] run.
@@ -65,7 +65,7 @@ pub enum SolveStatus {
     Unsupported,
     /// The visit budget ran out before the search finished.
     Terminated,
-    /// The engine produced a line our rules rejected partway —
+    /// The engine produced a line our rules rejected partway -
     /// typically a `pass_limit` or `allow_foundation_retreat`
     /// mismatch. `moves` holds the valid prefix that was applied.
     Diverged,
@@ -80,7 +80,7 @@ pub struct SolveLine {
 }
 
 /// Soft visit cap checked by the engine once per visited state.
-/// `Cell` keeps [`TerminateSignal`] object-safe without atomics —
+/// `Cell` keeps [`TerminateSignal`] object-safe without atomics -
 /// the solver is single-threaded.
 struct VisitBudget {
     remaining: Cell<usize>,
@@ -145,7 +145,7 @@ pub fn solve_line_with_budget(game: &KlondikeGame, max_visits: usize) -> SolveLi
 
     // Replay the engine's abstract moves as concrete StandardMoves on
     // a scratch copy, then translate each into our move type while
-    // applying it to a second scratch game — so every returned move
+    // applying it to a second scratch game - so every returned move
     // is verified legal under our rules.
     let mut standard = standard;
     let Ok(engine_moves) = convert_moves(&mut standard, &history) else {
@@ -311,7 +311,7 @@ fn our_suit(suit: u8) -> Option<Suit> {
 
 /// Translates one engine [`StandardMove`] into our [`AutoplayMove`]
 /// against the *current* scratch position `game` (needed to resolve
-/// which tableau run a `Pile → Pile` move refers to).
+/// which tableau run a `Pile -> Pile` move refers to).
 fn translate_move(game: &KlondikeGame, mv: &StandardMove) -> Option<AutoplayMove> {
     let (from, to) = (mv.from, mv.to);
     match (from, to) {
