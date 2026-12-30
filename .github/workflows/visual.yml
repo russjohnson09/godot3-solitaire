@@ -9,9 +9,15 @@ name: Visual diff
 # scene changes on purpose: regenerate them on a branch via Actions ->
 # "Visual diff" -> Run workflow -> update-snapshots=true, which
 # commits the new PNGs to that branch (squash-merge keeps main clean).
+#
+# The pinned image publishes to GHCR on every main push. PR jobs pull
+# that image (~1min) instead of building it; a PR that edits the
+# Dockerfile/workflow (or a missing image) falls back to building.
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       update-snapshots:
@@ -32,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       visual: ${{ steps.filter.outputs.visual }}
+      image: ${{ steps.filter.outputs.image }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v3
@@ -47,6 +54,12 @@ jobs:
               - 'scripts/**'
               - 'Dockerfile.visual'
               - '.github/workflows/visual.yml'
+            # image is true when the PR changes what goes INTO the
+            # pinned image - those PRs must build their own instead of
+            # pulling the image main published.
+            image:
+              - 'Dockerfile.visual'
+              - '.github/workflows/visual.yml'
 
   visual:
     name: Diff seeded screenshots against baselines
@@ -56,11 +69,13 @@ jobs:
     # that runs inside the ubuntu:24.04 image, so their glibc must match.
     runs-on: ubuntu-24.04
     permissions:
-      # write is only exercised by the update-snapshots path, which
-      # pushes regenerated baselines back to the PR branch.
+      # contents:write is only exercised by the update-snapshots path,
+      # which pushes regenerated baselines back to the PR branch.
       contents: write
+      packages: read
     timeout-minutes: 20
     env:
+      VISUAL_IMAGE: ghcr.io/${{ github.repository }}/visual:latest
       # See rust-checks.yml: keep setup-rust-toolchain's deny from
       # uncapping warnings in the vendored gdnative path-deps.
       CARGO_BUILD_WARNINGS: "warn"
@@ -90,18 +105,36 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The image main published is the common case - a pull beats a
+      # build. PRs that change what goes INTO the image (the `image`
+      # filter) must build their own, and a missing image (the publish
+      # job has never run) also falls through to the build.
+      - name: Pull published image
+        id: pull
+        continue-on-error: true
+        if: needs.changes.outputs.image != 'true'
+        run: docker pull "$VISUAL_IMAGE"
+
       - name: Build pinned image
+        if: needs.changes.outputs.image == 'true' || steps.pull.outcome != 'success'
         uses: docker/build-push-action@v6
         with:
           context: .
           file: Dockerfile.visual
           load: true
-          tags: solitaire-visual:latest
+          tags: ${{ env.VISUAL_IMAGE }}
           cache-from: type=gha,scope=visual
           cache-to: type=gha,mode=max,scope=visual
 
       - name: Capture screenshots
-        run: docker run --rm -v "$PWD:/work" solitaire-visual
+        run: docker run --rm -v "$PWD:/work" "$VISUAL_IMAGE"
 
       - name: Diff against committed baselines
         if: ${{ !inputs.update-snapshots }}
@@ -127,3 +160,27 @@ jobs:
           name: visual-diff
           path: godot/solitaire_godot3/screenshots/
           retention-days: 7
+
+  publish-image:
+    name: Publish visual-diff image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.visual
+          push: true
+          tags: ghcr.io/${{ github.repository }}/visual:latest
+          cache-from: type=gha,scope=visual
+          cache-to: type=gha,mode=max,scope=visual
