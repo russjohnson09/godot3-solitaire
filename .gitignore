@@ -19,3 +19,6 @@ keystores/
 **/bin/**/*.so
 **/bin/**/*.dll
 godot/solitaire_godot3/dist/
+
+# Local agent/CI watch logs - visibility only, never commit
+logs/
