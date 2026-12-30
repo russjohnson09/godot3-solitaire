@@ -112,7 +112,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb \
             clang libclang-dev \
-            gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf
+            gcc-mingw-w64-x86-64 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf \
+            libc6-dev-arm64-cross libc6-dev-armhf-cross
 
       - uses: actions-rust-lang/setup-rust-toolchain@v2
 
@@ -253,6 +254,7 @@ jobs:
           # missing bits/ headers.
           arm64_includes="$(echo | aarch64-linux-gnu-gcc -E -Wp,-v -x c - 2>&1 \
             | awk '/^ /{printf " -I%s", $1}')"
+          echo "bindgen arm64 includes:$arm64_includes"
           (cd rust && \
             BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-unknown-linux-gnu$arm64_includes" \
             cargo build --no-default-features \
@@ -263,6 +265,7 @@ jobs:
           echo "=== armv7 .so -> bin/arm32/ ==="
           armv7_includes="$(echo | arm-linux-gnueabihf-gcc -E -Wp,-v -x c - 2>&1 \
             | awk '/^ /{printf " -I%s", $1}')"
+          echo "bindgen armv7 includes:$armv7_includes"
           (cd rust && \
             BINDGEN_EXTRA_CLANG_ARGS="--target=armv7-unknown-linux-gnueabihf$armv7_includes" \
             cargo build --no-default-features \
