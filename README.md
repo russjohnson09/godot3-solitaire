@@ -28,4 +28,9 @@ cargo test --manifest-path rust/klondike/Cargo.toml --workspace
 
 # Headless smoke tests (needs a Godot 3.x binary, xvfb-run on CI):
 (cd godot/solitaire_godot3 && ./test.sh)
+
+# Regenerate the committed screenshots (windowed run, not headless):
+godot3 --path godot/solitaire_godot3 --audio-driver Dummy \
+  --resolution 1280x800 res://tools/capture_klondike_screenshots.tscn
+# writes godot/solitaire_godot3/screenshots/klondike/*.png
 ```

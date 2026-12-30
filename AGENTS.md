@@ -179,8 +179,17 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   `.stex`/`.sample`/`.fontdata` binaries) is gitignored and
   regenerated on first open (`./import.sh`, or `--editor --quit`
   under xvfb).
-- **Verification**: `./test.sh` runs the `tests/test_klondike*.gd`
-  and `tests/test_sound_players.gd` headless scripts.
+- **Verification**: `./test.sh` runs the `tests/test_klondike*.gd`,
+  `tests/test_main_launcher.gd` and `tests/test_sound_players.gd`
+  headless scripts.
+- **Screenshots**: `tools/capture_klondike_screenshots.tscn` renders
+  the board to `screenshots/klondike/*.png` (fresh deal, in-progress,
+  win overlay — fixed `KLONDIKE_SCREENSHOT_SEED`, default 1). It needs
+  a real renderer — run it windowed (xvfb on Linux), not `-s`
+  headless: the viewport readback blocks when nothing presents
+  frames. `screenshots/` is committed; the Godot-3 API notes in the
+  tool's header doc apply (`get_data()` + `flip_y()`, not
+  `get_image()`/`frame_post_draw`).
 
 ## Testing Godot projects
 
