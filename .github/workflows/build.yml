@@ -183,12 +183,10 @@ jobs:
           printf 'export/android/debug_user = "androiddebugkey"\n' >> "$cfg"
           printf 'export/android/debug_password = "android"\n' >> "$cfg"
 
-      # CI always runs the release export. When the real signing
-      # secrets (ANDROID_KEYSTORE_BASE64 / ANDROID_KEY_ALIAS /
-      # ANDROID_KEY_PASSWORD) exist they are used; otherwise a
-      # throwaway keystore is generated via the rust/tools bin - the
-      # release path (release template + release signing) is still
-      # exercised end to end.
+      # CI always runs the release export and needs the real signing
+      # key: ANDROID_KEYSTORE_BASE64 / ANDROID_KEY_ALIAS /
+      # ANDROID_KEY_PASSWORD repo secrets -> keystores/release.keystore
+      # + injected preset credentials. Missing secrets fail loudly.
       - name: Configure release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -196,25 +194,19 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-            echo "using ANDROID_KEYSTORE_* secrets"
-            mkdir -p keystores
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > keystores/release.keystore
-            alias="$ANDROID_KEY_ALIAS"
-            pass="$ANDROID_KEY_PASSWORD"
-          else
-            echo "no signing secrets - generating a throwaway CI keystore"
-            alias=release
-            pass=ci-release-pass
-            RELEASE_KEY_ALIAS="$alias" RELEASE_KEY_PASSWORD="$pass" \
-              cargo run --quiet --release --manifest-path rust/tools/Cargo.toml \
-              --bin create-release-keystore
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] || \
+             [ -z "${ANDROID_KEY_ALIAS:-}" ] || \
+             [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD secrets are not set - the release export needs the real signing key (see docs/technical/deploy_targets/android/ANDROID.MD)"
+            exit 1
           fi
+          mkdir -p keystores
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > keystores/release.keystore
           cd godot/solitaire_godot3
           sed -i \
             's|^keystore/release=""|keystore/release="../../keystores/release.keystore"|;
-             s|^keystore/release_user=""|keystore/release_user="'"$alias"'"|;
-             s|^keystore/release_password=""|keystore/release_password="'"$pass"'"|' \
+             s|^keystore/release_user=""|keystore/release_user="'"$ANDROID_KEY_ALIAS"'"|;
+             s|^keystore/release_password=""|keystore/release_password="'"$ANDROID_KEY_PASSWORD"'"|' \
             export_presets.cfg
 
       - name: Import project assets

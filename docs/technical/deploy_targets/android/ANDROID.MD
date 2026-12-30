@@ -79,6 +79,11 @@ it non-interactively).
   Afterwards restore the fields to `""` before committing
   (`git checkout -- export_presets.cfg`), or keep them filled locally
   and never stage the file.
+- **CI always release-exports** (no debug APKs): `build.yml` decodes
+  the `ANDROID_KEYSTORE_BASE64` repo secret into
+  `keystores/release.keystore` and injects `ANDROID_KEY_ALIAS` /
+  `ANDROID_KEY_PASSWORD` into the preset before `--export`. If any of
+  the three secrets is missing the job fails loudly.
 - **Back up the keystore and its password together.** Losing either
   means existing installs can never be updated - Android rejects an
   update signed by a different key.
