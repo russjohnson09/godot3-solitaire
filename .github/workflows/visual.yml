@@ -52,14 +52,41 @@ jobs:
     name: Diff seeded screenshots against baselines
     needs: changes
     if: needs.changes.outputs.visual != 'false' || inputs.update-snapshots
-    runs-on: ubuntu-latest
+    # Pinned to 24.04 (not -latest): the runner builds the GDNative .so
+    # that runs inside the ubuntu:24.04 image, so their glibc must match.
+    runs-on: ubuntu-24.04
     permissions:
       # write is only exercised by the update-snapshots path, which
       # pushes regenerated baselines back to the PR branch.
       contents: write
-    timeout-minutes: 60
+    timeout-minutes: 20
+    env:
+      # See rust-checks.yml: keep setup-rust-toolchain's deny from
+      # uncapping warnings in the vendored gdnative path-deps.
+      CARGO_BUILD_WARNINGS: "warn"
     steps:
       - uses: actions/checkout@v6
+
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          cache: false
+
+      - uses: mozilla-actions/sccache-action@v0.0.11
+
+      - name: Install bindgen dependencies
+        run: |
+          set -euo pipefail
+          # gdnative-sys needs libclang for bindgen.
+          if ! sudo apt-get install -y --no-install-recommends clang libclang-dev; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends clang libclang-dev
+          fi
+
+      # The image ships no Rust toolchain: the .so is built here (with
+      # sccache) and rides into the container on the /work mount, so a
+      # cold cargo build inside Docker is not on the critical path.
+      - name: Build and stage the GDNative library
+        run: NO_DEFAULT_FEATURES=1 godot/solitaire_godot3/build.sh
 
       - uses: docker/setup-buildx-action@v3
 

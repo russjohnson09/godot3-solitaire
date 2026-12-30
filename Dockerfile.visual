@@ -22,7 +22,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libgl1-mesa-dri libglx-mesa0 libegl-mesa0 \
       libx11-6 libxcursor1 libxinerama1 libxrandr2 libxi6 libxrender1 libxext6 \
       libasound2t64 libpulse0 libfontconfig1 libfreetype6 \
-      clang libclang-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Pinned Godot 3.6.3 editor binary.
@@ -33,18 +32,14 @@ RUN curl -fSL -o /tmp/godot.zip \
     && chmod +x /usr/local/bin/godot \
     && godot --version
 
-# Rust toolchain for the GDNative crate the board scene loads
-# (bin/libsolitaire_godot3.so - built with --no-default-features,
-# no GODOT_BIN regeneration; bindgen needs the clang above).
-RUN curl -fSL https://sh.rustup.rs -o /tmp/rustup-init.sh \
-    && sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain stable \
-    && rm /tmp/rustup-init.sh
-ENV PATH="/root/.cargo/bin:$PATH"
+# No Rust toolchain here on purpose: the GDNative .so the board scene
+# loads is built on the runner (sccache-cached) and staged into bin/
+# before `docker run` - building it in-image every run is what made
+# this job slow. ubuntu-24.04 runner == this base, so glibc matches.
 
-# Software rasterizer + vendored GDNative API JSON: the two things
-# determinism depends on that are not already in the image.
+# Software rasterizer: the one determinism input that is not already
+# pinned by the image itself.
 ENV LIBGL_ALWAYS_SOFTWARE=1
-ENV NO_DEFAULT_FEATURES=1
 
 WORKDIR /work
 ENTRYPOINT ["bash", "/work/scripts/capture-screenshots.sh"]

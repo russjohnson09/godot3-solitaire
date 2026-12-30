@@ -8,9 +8,17 @@ set -eu
 cd "$(dirname "$0")/../godot/solitaire_godot3"
 
 # The board scene loads KlondikeCore via the gdnlib - the lib must
-# exist before the editor scan and the capture.
-(cd rust && cargo build --no-default-features)
-cp rust/target/debug/libsolitaire_godot3.so bin/
+# exist before the editor scan and the capture. The pinned
+# Dockerfile.visual image has no Rust toolchain: visual.yml builds
+# the .so on the runner and stages it into bin/ ahead of `docker
+# run`, so without cargo the prebuilt lib is used as-is.
+if command -v cargo >/dev/null 2>&1; then
+    (cd rust && cargo build --no-default-features)
+    cp rust/target/debug/libsolitaire_godot3.so bin/
+elif [ ! -f bin/libsolitaire_godot3.so ]; then
+    echo "error: no cargo and no prebuilt bin/libsolitaire_godot3.so" >&2
+    exit 1
+fi
 
 # .import/ is not committed; the editor scan regenerates it (Godot 3
 # never exits on its own - timeout kills it, exit 124 is OK).
