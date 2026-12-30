@@ -315,3 +315,11 @@ git -c user.name="Devin" -c user.email="devin@cognition.ai" commit ...
 
 Keep the `Co-Authored-By: Devin` trailer in the commit message as an
 additional marker.
+
+## Logs
+
+Long-running or streamed command output (CI watches like
+`gh run watch`, builds, test suites) should be redirected to a file
+under `logs/` at the repo root so the user can tail it in their
+editor while it runs. `logs/` is gitignored — it exists for
+visibility only; never commit its contents.
