@@ -251,7 +251,7 @@ func _run() -> void:
 	_check(desktop_font != null and desktop_font.size == 18, "desktop menu buttons stay small")
 	main._apply_touch_ui()
 	var tap_min: float = main.TOUCH_TAP_MIN
-	var grown_font: int = int(round(20 * main.TOUCH_FONT_SCALE))
+	var grown_font: int = int(round(18 * main.TOUCH_FONT_SCALE))
 	# Menu-column buttons are height-bounded by the card row: their
 	# font grows but they keep their small minimum size.
 	_check(new_game_btn.rect_min_size.y < tap_min, "menu buttons keep their row-bounded height")

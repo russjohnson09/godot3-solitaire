@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://klondike/tableau.tscn" id=5]
 [ext_resource type="PackedScene" path="res://klondike/stock_waste.tscn" id=6]
 [ext_resource path="res://fonts/imfell_26.tres" type="DynamicFont" id=7]
-[ext_resource path="res://fonts/imfell_20.tres" type="DynamicFont" id=9]
 [ext_resource path="res://fonts/imfell_15.tres" type="DynamicFont" id=10]
 [ext_resource path="res://fonts/imfell_56.tres" type="DynamicFont" id=11]
 [ext_resource path="res://fonts/imfell_36.tres" type="DynamicFont" id=13]
@@ -82,7 +81,7 @@ custom_constants/v_separation = 10
 
 [node name="TitleLabel" type="Label" parent="VBox/TopBar"]
 custom_colors/font_color = Color(0.941176, 0.862745, 0.705882, 1)
-custom_fonts/font = ExtResource( 7 )
+custom_fonts/font = ExtResource( 18 )
 text = "Klondike"
 valign = 1
 
@@ -90,7 +89,7 @@ valign = 1
 size_flags_horizontal = 3
 
 [node name="MovesLabel" type="Label" parent="VBox/TopBar"]
-custom_fonts/font = ExtResource( 9 )
+custom_fonts/font = ExtResource( 18 )
 text = "Moves: 0"
 valign = 1
 
@@ -98,7 +97,7 @@ valign = 1
 rect_min_size = Vector2(32, 0)
 
 [node name="StockLabel" type="Label" parent="VBox/TopBar"]
-custom_fonts/font = ExtResource( 9 )
+custom_fonts/font = ExtResource( 18 )
 text = "Stock: 0"
 valign = 1
 
