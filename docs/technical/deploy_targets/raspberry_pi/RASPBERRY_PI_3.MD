@@ -40,8 +40,14 @@ actually use the VideoCore IV (Xvfb cannot).
 - **The Rust core is small.** `klondike_core` is a pure rules crate —
   negligible CPU and RAM. There is no networking, auth, or online
   play in this project.
-- **Textures are Pi-sized.** Card SVGs import at 90×126 rather than
-  their original 750×1050, and the table felt is 512×512.
+- **Textures scale down, not the project.** Card SVGs rasterize at
+  ~300×420 (faces `svg/scale=0.4`, backs `2.2` — they share the
+  `svg/scale` slot so their native sizes differ) **with mipmaps**:
+  at the Pi's ~139px draw width the GPU samples a small mip level,
+  while phones and desktop sample near-base — one import set serves
+  every target. VC4 exposes `GL_OES_texture_npot`, so NPOT
+  mipmap-filtered textures are legal on the GLES2 path (no po2
+  fallback). The table felt is 512×512.
 - **Low-processor mode.** The project enables Godot 3's
   `run/low_processor_mode`, appropriate for a mostly static,
   turn-based card scene.
@@ -89,14 +95,25 @@ incremental builds are much faster.
      `uname -m` prints `aarch64` on the target.
 
 3. **GDNative library.** `solitaire_godot3.gdnlib` declares the Linux
-   64-bit cdylib path (`Server.64=`/`X11.64=`); the staged `.so`
-   lives in `godot/solitaire_godot3/bin/` via `./build.sh`. Build the
-   `godot/solitaire_godot3/rust` crate natively on the Pi, or
-   cross-compile for `aarch64-unknown-linux-gnu`.
+   64-bit cdylib path (`Server.64=`/`X11.64=` → `bin/
+   libsolitaire_godot3.so`) and a 32-bit path (`X11.32=` →
+   `bin/arm32/libsolitaire_godot3.so`, kept separate so a 32-bit
+   build can't clobber the 64-bit one). Build the
+   `godot/solitaire_godot3/rust` crate natively on the Pi —
+   `./build.sh` detects an `armv6l`/`armv7l`/`armhf` host and stages
+   into `bin/arm32/` automatically — or cross-compile for
+   `aarch64-unknown-linux-gnu` (linker: `aarch64-linux-gnu-gcc`) and
+   stage by hand. The export then copies whatever the platform's
+   entry points at, so stage the *matching-arch* .so before
+   exporting each Pi preset.
 
 4. **Run environment.** Needs an X11 or Wayland session plus audio:
    - Raspberry Pi OS with desktop, or a lighter distro; run the
      export with `DISPLAY` set.
+   - Alternative for Pi OS Lite (no X): the sibling `godot3-platform`
+     repo runs Pi builds through FRT (KMS/DRM) export templates with
+     an `FRT.64` gdnlib entry — worth adopting if a desktop session
+     proves too heavy for the 1 GB budget.
    - Audio: Pi 3 audio goes through ALSA/PulseAudio to HDMI or the
      3.5 mm jack (no dedicated DAC; quality is mediocre). The
      card-drop WAVs in `assets/audio/` will work, but verify

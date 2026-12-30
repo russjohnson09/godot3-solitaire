@@ -1330,6 +1330,11 @@ func _input(event: InputEvent) -> void:
 			seed_panel.visible = false
 		elif game_over_panel != null and game_over_panel.visible:
 			game_over_panel.visible = false
+		elif OS.get_name() == "Android":
+			# Back at the board's top level leaves the app: routing to
+			# main.tscn would just re-deal the same game (there's no
+			# game-select menu).
+			get_tree().quit()
 		else:
 			get_tree().change_scene_to(load("res://main.tscn"))
 	elif event is InputEventMouseMotion:

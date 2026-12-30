@@ -13,5 +13,6 @@ target
 export_presets.cfg
 *.translation
 .mono/
-bin/*.so
-bin/*.dll
+**/bin/**/*.so
+**/bin/**/*.dll
+godot/solitaire_godot3/dist/

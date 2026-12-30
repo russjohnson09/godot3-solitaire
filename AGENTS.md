@@ -143,6 +143,12 @@ build.sh) when no Godot 3 binary is on PATH — it builds against the
 vendored `gdnative_api.json` instead of regenerating it from
 `GODOT3`. Do this every time, not just when asked.
 
+Other targets stage under `bin/` too (see the `.gdnlib` entries):
+`./build.sh --android` cross-compiles for arm64-v8a + armeabi-v7a
+into `bin/android/<abi>/` (needs the Android NDK); a host build on
+32-bit ARM (`armv6l`/`armv7l`/`armhf`, e.g. a Pi OS 32-bit install)
+stages into `bin/arm32/` so it can't clobber the 64-bit `.so`.
+
 **Assume extensions are already built.** When testing or editing
 `godot/solitaire_godot3`, treat the GDNative `.so`/`.dll` under `bin/`
 as present. Not every environment pre-builds them — so if the `bin/`
@@ -173,12 +179,17 @@ ported), all registered by a single `init` in `src/lib.rs` into one
 - **Extension wiring**: the klondike scene references its core via
   `solitaire_godot3.gdnlib` + a `NativeScript` sub-resource naming
   the class (`KlondikeCore`); the DLL/.so lives in `bin/`
-  (`./build.sh` copies it from the `rust/` workspace).
+  (`./build.sh` copies it from the `rust/` workspace; Android ABIs
+  go under `bin/android/`, 32-bit ARM under `bin/arm32/`).
 - **Entry point**: `main.tscn`/`main.gd` is a thin launcher that
   picks `klondike/board.tscn` on desktop and
-  `klondike/board_android.tscn` on Android; the board's "Menu"
-  button and Esc-exit route back through it. There is no
-  game-select menu — Klondike is the only game.
+  `klondike/board_android.tscn` on Android (the variant scene's
+  root just instances board.tscn — touch UI/safe area adapt in
+  board.gd via `_is_touch_ui()`/`_apply_safe_area()`); the board's
+  "Menu" button and Esc-exit route back through it, while Android
+  Back quits at the top level. There is no game-select menu —
+  Klondike is the only game, and Android is the primary deploy
+  target (see `docs/technical/deploy_targets/`).
 - **Fonts**: Godot 3 has no `font_size` theme item — sizes live in
   `DynamicFont` resources under `fonts/` (`lato_regular_*`,
   `lato_bold_*`, `imfell_*` per size), referenced by the theme and
