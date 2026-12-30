@@ -5,7 +5,7 @@ extends Control
 ## queries, and translates mouse clicks into pick/drop calls.
 ##
 ## All rules live in the Rust `KlondikeCore` node
-## (godot/solitaire_godot3/rust — the `klondike` module); this script only does layout and
+## (godot/solitaire_godot3/rust - the `klondike` module); this script only does layout and
 ## input. The scene is self-contained: board.tscn carries its own
 ## KlondikeCore child, which _ready binds and deals automatically,
 ## so the board is playable when instanced standalone. A wrapper
@@ -19,7 +19,7 @@ extends Control
 ## then click a destination pile/foundation to drop it. Clicking
 ## the stock draws; double-clicking the waste top or a tableau top
 ## tries to send that card to its foundation. A foundation top card
-## is movable too — picking or dragging it back to the tableau is a
+## is movable too - picking or dragging it back to the tableau is a
 ## legal move (foundation retreat). Drag mode (the
 ## default; toggled under Settings) moves cards by
 ## press-drag-release instead of pick/drop.
@@ -43,6 +43,9 @@ const DRAG_STACK = 0.35 ## ghost fan offset between dragged cards, as a fraction
 ## = card_w + gap = 4/3 card_w, seven columns span 9 card widths.
 const COLUMN_GAP_RATIO = 1.0 / 3.0
 const MARGIN = 16.0
+## The menu column's top offset, matching stock_waste.gd's TOP_GAP so
+## the buttons line up with the stock/waste/foundation row.
+const MENU_TOP_GAP = 10.0
 ## Card-back choices offered under Settings, in OptionButton order.
 const CARD_BACKS = [
 	"Back01.svg", "Back02.svg", "Back03.svg", "Back04.svg",
@@ -54,9 +57,12 @@ const SETTINGS_PATH = "user://klondike_settings.cfg"
 ## Touch UI (Android/iOS): _apply_touch_ui() multiplies the top-bar
 ## and overlay fonts by TOUCH_FONT_SCALE and gives buttons,
 ## toggles, the option picker and the seed field at least
-## TOUCH_TAP_MIN px of height — the compact desktop controls are
+## TOUCH_TAP_MIN px of height - the compact desktop controls are
 ## too small to hit with a finger.
 const TOUCH_FONT_SCALE = 2.0
+## Menu-column buttons are one card wide, so they grow less than the
+## top bar's controls (a full TOUCH_FONT_SCALE overflows the text).
+const MENU_TOUCH_FONT_SCALE = 1.4
 const TOUCH_TAP_MIN = 120.0
 
 const CARD_SCENE = preload("res://klondike/card.tscn")
@@ -70,34 +76,32 @@ onready var foundations: Control = $VBox/BoardArea/Foundations
 onready var tableau: Control = $VBox/BoardArea/Tableau
 onready var stock_waste: Control = $VBox/BoardArea/StockWaste
 onready var top_bar: HFlowContainer = $VBox/TopBar
-onready var new_game_button: Button = $VBox/TopBar/NewGameButton
-onready var undo_button: Button = $VBox/TopBar/UndoButton
-onready var debug_button: Button = $VBox/TopBar/DebugButton
-onready var auto_check_button: Button = $VBox/TopBar/AutoCheckButton
-onready var seed_button: Button = $VBox/TopBar/SeedButton
-onready var settings_button: Button = $VBox/TopBar/SettingsButton
+onready var menu_column: VBoxContainer = $VBox/BoardArea/MenuColumn
+onready var new_game_button: Button = $VBox/BoardArea/MenuColumn/NewGameButton
+onready var undo_button: Button = $VBox/BoardArea/MenuColumn/UndoButton
+onready var auto_check_button: Button = $VBox/BoardArea/MenuColumn/AutoCheckButton
+onready var settings_button: Button = $VBox/BoardArea/MenuColumn/SettingsButton
 onready var settings_panel: ColorRect = $SettingsPanel
+onready var seed_button: Button = $SettingsPanel/Center/VBox/SeedButton
+onready var menu_back_button: Button = $SettingsPanel/Center/VBox/MenuBackButton
+onready var autoplay_button: Button = $SettingsPanel/Center/VBox/AutoplayButton
+onready var force_endgame_button: Button = $SettingsPanel/Center/VBox/ForceEndgameButton
 onready var drag_toggle: CheckButton = $SettingsPanel/Center/VBox/DragToggle
 onready var auto_reveal_toggle: CheckButton = $SettingsPanel/Center/VBox/AutoRevealToggle
 onready var card_back_option: OptionButton = $SettingsPanel/Center/VBox/CardBackOption
 onready var close_settings_button: Button = $SettingsPanel/Center/VBox/CloseButton
-onready var debug_panel: ColorRect = $DebugPanel
-onready var autoplay_button: Button = $DebugPanel/Center/VBox/AutoplayButton
-onready var force_endgame_button: Button = $DebugPanel/Center/VBox/ForceEndgameButton
-onready var close_debug_button: Button = $DebugPanel/Center/VBox/CloseButton
-onready var top_menu_button: Button = $VBox/TopBar/TopMenuButton
 onready var autoplay_timer: Timer = $AutoplayTimer
 onready var moves_label: Label = $VBox/TopBar/MovesLabel
 onready var stock_label: Label = $VBox/TopBar/StockLabel
 onready var game_over_panel: ColorRect = $GameOver
 onready var result_label: Label = $GameOver/Center/VBox/ResultLabel
 onready var again_button: Button = $GameOver/Center/VBox/Buttons/AgainButton
-onready var menu_button: Button = $GameOver/Center/VBox/Buttons/MenuButton
 onready var seed_panel: ColorRect = $SeedPanel
 onready var seed_input: LineEdit = $SeedPanel/Center/VBox/SeedInput
 onready var deal_button: Button = $SeedPanel/Center/VBox/Buttons/DealButton
 onready var cancel_button: Button = $SeedPanel/Center/VBox/Buttons/CancelButton
 onready var seed_label: Label = $SeedLabel
+onready var version_label: Label = $VersionWatermark
 
 var _autoplaying := false
 ## True only while autoplay_step() runs, so its board_changed
@@ -130,7 +134,7 @@ var _pick_nodes := {}
 ## core foundations stay per-suit (KlondikeCore.foundation_len takes
 ## a suit index), but the on-screen piles are interchangeable slots:
 ## a slot is -1 while empty, and the first card dropped on it claims
-## the slot for that card's suit — permanently, until undo empties
+## the slot for that card's suit - permanently, until undo empties
 ## the suit's pile. Foundation moves with no drop target (double-
 ## click, auto, autoplay) claim the lowest free slot in suit order.
 var _foundation_slots := [-1, -1, -1, -1]
@@ -209,6 +213,7 @@ func _ready() -> void:
 			else:
 				bind_core(own_core)
 				own_core.new_game(0)
+	_apply_version_watermark()
 	refresh()
 
 
@@ -295,7 +300,7 @@ func _pv_card(suit: int, rank: int, face_up: bool = true) -> Dictionary:
 ## A small hand-picked sample deal for the editor preview: stock
 ## with a count badge, a three-card waste fan, one foundation in
 ## progress, and tableau piles mixing face-up runs and face-down
-## cards. Purely visual — no rules are exercised.
+## cards. Purely visual - no rules are exercised.
 func _build_preview_data() -> void:
 	_pv["stock"] = 18
 	_pv["can_draw"] = true
@@ -322,14 +327,15 @@ func _build_preview_data() -> void:
 ## Mobile safe area (notch / gesture bar / rounded corners): inset
 ## the main column so nothing interactive sits under system UI.
 ## Recomputed on resize so rotation re-insets correctly. No-op on
-## desktop — get_display_safe_area's usable-rect fallback doesn't
+## desktop - get_display_safe_area's usable-rect fallback doesn't
 ## map to windowed clients.
 func _apply_safe_area() -> void:
 	if content_vbox == null:
 		return
 	var insets := [0.0, 0.0, 0.0, 0.0]
 	var os_name := OS.get_name()
-	if os_name == "Android" or os_name == "iOS":
+	if os_name == "Android" or os_name == "iOS" \
+			or not OS.get_environment("KLONDIKE_SAFE_INSETS").empty():
 		insets = _safe_area_insets()
 	content_vbox.margin_left = insets[0]
 	content_vbox.margin_top = insets[1]
@@ -339,12 +345,28 @@ func _apply_safe_area() -> void:
 		# Keep the watermark above the bottom gesture area too.
 		seed_label.margin_top = -32.0 - insets[3]
 		seed_label.margin_bottom = -10.0 - insets[3]
+	if version_label != null:
+		version_label.margin_left = 8.0 + insets[0]
+		version_label.margin_top = -26.0 - insets[3]
+		version_label.margin_bottom = -4.0 - insets[3]
 
 
 ## Safe-area margins in canvas units, derived from the display's
 ## safe rect (screen px) through the viewport's final transform.
 ## Returns [left, top, right, bottom] (Godot 3 has no Vector4).
+## KLONDIKE_SAFE_INSETS="l,t,r,b" overrides the query for
+## notch/gesture-bar previews on desktop.
 func _safe_area_insets() -> Array:
+	var spec := OS.get_environment("KLONDIKE_SAFE_INSETS")
+	if not spec.empty():
+		var parts := spec.split(",")
+		if parts.size() == 4:
+			return [
+				max(0.0, parts[0].to_float()),
+				max(0.0, parts[1].to_float()),
+				max(0.0, parts[2].to_float()),
+				max(0.0, parts[3].to_float()),
+			]
 	var safe := Rect2(OS.get_window_safe_area())
 	if safe.size.x <= 0.0 or safe.size.y <= 0.0:
 		return [0.0, 0.0, 0.0, 0.0]
@@ -360,14 +382,16 @@ func _safe_area_insets() -> Array:
 
 ## Touch UI detection: handheld OSes plus any host with a
 ## touchscreen get the grown menu controls (the OS-name check
-## mirrors _apply_safe_area).
+## mirrors _apply_safe_area). KLONDIKE_TOUCH_UI=1 forces it for
+## screen-size previews on desktop (see main.gd's KLONDIKE_WINDOW).
 func _is_touch_ui() -> bool:
 	var os_name := OS.get_name()
 	return os_name == "Android" or os_name == "iOS" \
-		or OS.has_touchscreen_ui_hint()
+		or OS.has_touchscreen_ui_hint() \
+		or OS.get_environment("KLONDIKE_TOUCH_UI") == "1"
 
 
-## Grow the menu controls — the top bar and every overlay panel —
+## Grow the menu controls - the top bar and every overlay panel -
 ## for finger-sized taps: fonts get TOUCH_FONT_SCALE bigger and
 ## buttons/toggles/pickers/fields get a TOUCH_TAP_MIN-tall target.
 ## The top bar is an HFlowContainer, so controls that outgrow the
@@ -378,18 +402,25 @@ func _apply_touch_ui() -> void:
 		return
 	_touch_ui_scaled = true
 	var ui_roots: Array = [
-		top_bar, game_over_panel, seed_panel, settings_panel, debug_panel,
+		top_bar, game_over_panel, seed_panel, settings_panel,
 	]
 	for ui_root in ui_roots:
 		if ui_root == null:
 			continue
 		for control in _collect_controls(ui_root):
 			_grow_touch_control(control)
+	# The menu column is bounded by the card row's height, so its
+	# buttons skip the forced tap minimum, and their font grows by
+	# the gentler MENU_TOUCH_FONT_SCALE - a full 2x overflows the
+	# one-column-wide buttons.
+	if menu_column != null:
+		for control in _collect_controls(menu_column):
+			_grow_touch_font(control, MENU_TOUCH_FONT_SCALE)
 
 
 ## Godot 3 has no Node.find_children; collect every descendant
 ## Control recursively (matching the Godot 4 call's "owned=true"
-## semantics — everything under the root).
+## semantics - everything under the root).
 func _collect_controls(root: Node) -> Array:
 	var out: Array = []
 	for child in root.get_children():
@@ -400,23 +431,27 @@ func _collect_controls(root: Node) -> Array:
 
 
 func _grow_touch_control(control: Control) -> void:
-	var current_font: Font = control.get_font("font")
-	if current_font is DynamicFont and (current_font as DynamicFont).size > 0:
-		var f := DynamicFont.new()
-		f.font_data = (current_font as DynamicFont).font_data
-		f.size = int(round((current_font as DynamicFont).size * TOUCH_FONT_SCALE))
-		control.add_font_override("font", f)
+	_grow_touch_font(control)
 	if control is BaseButton or control is LineEdit:
 		control.rect_min_size.y = max(
 			control.rect_min_size.y, TOUCH_TAP_MIN
 		)
 
 
+func _grow_touch_font(control: Control, scale: float = TOUCH_FONT_SCALE) -> void:
+	var current_font: Font = control.get_font("font")
+	if current_font is DynamicFont and (current_font as DynamicFont).size > 0:
+		var f := DynamicFont.new()
+		f.font_data = (current_font as DynamicFont).font_data
+		f.size = int(round((current_font as DynamicFont).size * scale))
+		control.add_font_override("font", f)
+
+
 func _compute_layout() -> void:
 	var host: Control = board_area if board_area != null else self
 	var w: float = host.rect_size.x
 	# Seven columns span 9 card widths (7 cards + 6 gaps of card_w/3).
-	# The card scene's minimum is honored only while it still fits —
+	# The card scene's minimum is honored only while it still fits -
 	# on phone-sized windows the fit width wins so the piles never
 	# overlap.
 	var fit_w := (w - MARGIN * 2.0) / 9.0
@@ -438,6 +473,16 @@ func _compute_layout() -> void:
 	if stock_waste != null:
 		stock_waste.set_card_size(Vector2(card_w, card_h))
 		stock_waste.set_column_pitch(column_pitch)
+	if menu_column != null:
+		# The menu fills the empty column between the waste (index 1)
+		# and the foundations (index 3+): same margin, pitch and top
+		# gap as the card rows. It spans the full pitch so the buttons
+		# reach into the inter-column gap too, and its children expand
+		# to share the row height evenly (auto check included).
+		menu_column.rect_position = Vector2(
+			MARGIN + column_pitch * 2.0, MENU_TOP_GAP
+		)
+		menu_column.rect_size = Vector2(column_pitch, card_h)
 
 
 ## Push the current stock/waste state into the static StockWaste
@@ -472,7 +517,7 @@ func _on_waste_input(event: InputEvent) -> void:
 ## scene (board.tscn > BoardArea > Foundations) and register its
 ## piles for selection highlighting. Core foundations are per-suit;
 ## `_foundation_slots` decides which suit each on-screen pile
-## displays. The piles themselves — slot rectangles, fitted cards —
+## displays. The piles themselves - slot rectangles, fitted cards -
 ## live in foundations.tscn/foundation.tscn.
 func _sync_foundations() -> void:
 	if foundations == null:
@@ -502,7 +547,7 @@ func _sync_foundations() -> void:
 ## Foundation piles are self-contained scenes (foundation.tscn via
 ## foundations.tscn): they forward raw presses on the slot or the
 ## top card alike, routed through the shared _on_card_input path.
-## `pile` is a visual slot index — the suit it displays lives in
+## `pile` is a visual slot index - the suit it displays lives in
 ## `_foundation_slots`.
 func _on_foundation_input(event: InputEvent, pile: int) -> void:
 	_on_card_input(event, "foundation", pile, -1)
@@ -528,7 +573,7 @@ func _sync_tableau() -> void:
 			pending_idx = -1
 		# The core flips a newly exposed top card immediately. Detect
 		# that flip (top face-up now, was face-down, and the pile
-		# shrank — i.e. cards were taken, not added) and, unless
+		# shrank - i.e. cards were taken, not added) and, unless
 		# auto-reveal is on, keep rendering it face-down until the
 		# user clicks it.
 		var prev: Array = _prev_faceup[pile] if pile < _prev_faceup.size() else []
@@ -625,7 +670,7 @@ func _drop_target_at(pos: Vector2) -> String:
 ## Promote a recorded card press to a drag once the mouse travels
 ## past DRAG_THRESHOLD. Drag-mode presses don't activate, so the
 ## pressed card is picked here; the pick's board_changed -> refresh
-## clears _press/_drag, which is fine — everything below works from
+## clears _press/_drag, which is fine - everything below works from
 ## locals and the freshly rebuilt _pick_nodes.
 func _begin_drag() -> void:
 	var kind := str(_press.get("kind", ""))
@@ -654,7 +699,7 @@ func _begin_drag() -> void:
 	# The pick's board_changed -> _on_board_changed defers refresh()
 	# (Godot 3 can't re-enter the core synchronously from a signal),
 	# so the fresh _pick_nodes only exist next idle frame. Defer the
-	# fan build to run after that refresh — the deferred queue is
+	# fan build to run after that refresh - the deferred queue is
 	# FIFO, so _apply_board_changed (refresh) lands first and this
 	# reads the rebuilt _pick_nodes, exactly like the Godot 4 flow
 	# where refresh ran synchronously inside the pick.
@@ -708,7 +753,7 @@ func _build_drag_fan(kind: String, pile: int, index: int, press_pos: Vector2) ->
 		if tableau != null:
 			fan_step = tableau.current_row_step
 	if infos.empty():
-		# No ghost cards were collected — the drag is a no-op.
+		# No ghost cards were collected - the drag is a no-op.
 		return
 	_drag_layer = Control.new()
 	_drag_layer.set_anchors_preset(Control.PRESET_WIDE)
@@ -743,7 +788,7 @@ func _build_drag_fan(kind: String, pile: int, index: int, press_pos: Vector2) ->
 	_drag_follow(get_global_mouse_position())
 
 
-## Info of the top card in the active drag ghost fan — the card a
+## Info of the top card in the active drag ghost fan - the card a
 ## foundation drop would take ({} when no drag is running).
 func _drag_top_card_info() -> Dictionary:
 	var cards: Array = _drag.get("cards", [])
@@ -793,7 +838,7 @@ func _cancel_drag() -> void:
 	core.clear_selection()
 
 
-## Free drag visuals without touching selection — used by refresh()
+## Free drag visuals without touching selection - used by refresh()
 ## when the board rebuilds underneath an active drag (new game,
 ## undo, autoplay).
 func _clear_drag_visuals() -> void:
@@ -814,7 +859,7 @@ func _on_card_input(event: InputEvent, kind: String, pile: int, index: int) -> v
 		return
 	# Double-click-to-foundation only applies to waste/tableau
 	# cards; other kinds (stock, slots, foundations) must never be
-	# swallowed by the double-click window — e.g. rapid stock clicks
+	# swallowed by the double-click window - e.g. rapid stock clicks
 	# to draw several cards.
 	var is_double := false
 	if (kind == "waste" or kind == "tableau") and mb.button_index == BUTTON_LEFT:
@@ -878,7 +923,7 @@ func _click_tableau(pile: int, index: int) -> void:
 
 ## Click-mode foundation press: with a selection up the pile is a
 ## drop target first; a failed drop falls through to the pick below,
-## matching _click_tableau — so re-clicking the picked foundation's
+## matching _click_tableau - so re-clicking the picked foundation's
 ## own pile toggles the selection off (the core's pick toggles a
 ## same-source pick, and a foundation card can never drop back onto
 ## its own pile). `pile` is the visual slot; the pick needs the
@@ -894,8 +939,8 @@ func _click_foundation(pile: int) -> void:
 		core.pick_foundation(suit)
 
 
-## Card info for the current pickup — waste top, the bottom card
-## of a picked tableau run, or a picked foundation top — or {} when
+## Card info for the current pickup - waste top, the bottom card
+## of a picked tableau run, or a picked foundation top - or {} when
 ## nothing is selected.
 func _selected_card_info() -> Dictionary:
 	var sel = core.get_selection()
@@ -920,7 +965,7 @@ func _selected_card_info() -> Dictionary:
 ## Whether `card_info` (suit/rank) may be dropped on visual
 ## foundation slot `pile`: a claimed slot only takes its own suit
 ## (the core still validates the rank), while an unclaimed slot
-## accepts only an ace whose suit isn't claimed elsewhere — that
+## accepts only an ace whose suit isn't claimed elsewhere - that
 ## first card locks the slot to the suit.
 func _foundation_accepts(pile: int, card_info: Dictionary) -> bool:
 	var suit := int(card_info.get("suit", -1))
@@ -1005,10 +1050,10 @@ func _double_click(kind: String, pile: int, _index: int) -> void:
 func _setup_ui() -> void:
 	new_game_button.connect("pressed", self, "_on_new_game")
 	undo_button.connect("pressed", self, "_on_undo")
-	debug_button.connect("pressed", self, "_on_debug_button")
 	auto_check_button.connect("pressed", self, "_on_auto_check")
-	seed_button.connect("pressed", self, "_on_seed_button")
 	settings_button.connect("pressed", self, "_on_settings_button")
+	seed_button.connect("pressed", self, "_on_seed_button")
+	menu_back_button.connect("pressed", self, "_on_menu")
 	settings_panel.connect("gui_input", self, "_on_settings_panel_input")
 	# Restore the saved option states before wiring the signals so
 	# programmatic sets can't fire the handlers (and a missing file
@@ -1025,14 +1070,10 @@ func _setup_ui() -> void:
 	close_settings_button.connect("pressed", self, "_on_close_settings")
 	autoplay_button.connect("pressed", self, "_on_autoplay_toggle")
 	force_endgame_button.connect("pressed", self, "_on_force_endgame")
-	close_debug_button.connect("pressed", self, "_on_close_debug")
-	debug_panel.connect("gui_input", self, "_on_debug_panel_input")
-	top_menu_button.connect("pressed", self, "_on_menu")
 	deal_button.connect("pressed", self, "_on_deal_seed")
 	cancel_button.connect("pressed", self, "_on_cancel_seed")
 	autoplay_timer.connect("timeout", self, "_on_autoplay_timeout")
 	again_button.connect("pressed", self, "_on_new_game")
-	menu_button.connect("pressed", self, "_on_menu")
 	if _is_touch_ui():
 		_apply_touch_ui()
 
@@ -1115,27 +1156,13 @@ func _on_settings_panel_input(event: InputEvent) -> void:
 		_on_close_settings()
 
 
-## Debug menu: the Autoplay toggle and the forced-endgame setup live
-## here instead of the top bar. Opens/closes like the settings panel.
-func _on_debug_button() -> void:
-	if debug_panel != null:
-		debug_panel.visible = true
+## The debug options (Autoplay toggle, forced endgame) live at the
+## bottom of the Settings panel rather than in a separate popup.
 
 
-func _on_close_debug() -> void:
-	if debug_panel != null:
-		debug_panel.visible = false
-
-
-func _on_debug_panel_input(event: InputEvent) -> void:
-	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index == BUTTON_LEFT:
-		_on_close_debug()
-
-
-## Debug menu "Force end game": install the core's fully revealed
-## endgame — one waste card still has to be placed on the tableau,
-## which is what the Auto check button gates on (see
+## Debug "Force end game" (Settings panel): install the core's fully
+## revealed endgame - one waste card still has to be placed on the
+## tableau, which is what the Auto check button gates on (see
 ## KlondikeCore.debug_one_move_from_auto_finish).
 func _on_force_endgame() -> void:
 	if core == null or _preview:
@@ -1143,7 +1170,7 @@ func _on_force_endgame() -> void:
 	_set_autoplay(false)
 	_reset_deal_view()
 	core.debug_one_move_from_auto_finish()
-	_on_close_debug()
+	_on_close_settings()
 
 
 func _on_auto_reveal_toggled(on: bool) -> void:
@@ -1248,7 +1275,7 @@ func _on_auto_check() -> void:
 		sound_player.play_place()
 
 
-## Show the auto-check button only in the fully open endgame — stock
+## Show the auto-check button only in the fully open endgame - stock
 ## and waste empty, no tableau card face-down (KlondikeCore's
 ## can_auto_finish). Pending reveals still render face-down, so the
 ## board isn't fully visible until the player clicks them: the
@@ -1256,7 +1283,9 @@ func _on_auto_check() -> void:
 func _update_auto_check_button() -> void:
 	if auto_check_button == null:
 		return
-	auto_check_button.visible = (
+	# The button keeps its slot at the end of the menu column - the
+	# layout stays stable while it dims in and out.
+	auto_check_button.disabled = not (
 		core != null
 		and not _preview
 		and core.can_auto_finish()
@@ -1304,6 +1333,28 @@ func _update_seed_label() -> void:
 		seed_label.text = "Seed: %d" % s
 
 
+## Small watermark in the bottom-left corner: app version plus the
+## release date. version.txt is the single source of truth (the
+## release workflow derives the git tag and Android version/name
+## from it); release_date.txt stays "dev" in the repo and is stamped
+## with the release date during the release export.
+func _apply_version_watermark() -> void:
+	if version_label == null:
+		return
+	var version: String = _read_version_stamp("res://version.txt", "?")
+	var release_date: String = _read_version_stamp("res://release_date.txt", "")
+	version_label.text = "v%s %s" % [version, release_date]
+
+
+func _read_version_stamp(path: String, fallback: String) -> String:
+	var file: File = File.new()
+	if file.open(path, File.READ) != OK:
+		return fallback
+	var text: String = file.get_as_text().strip_edges()
+	file.close()
+	return text if text != "" else fallback
+
+
 func _on_game_over(won: bool) -> void:
 	_set_autoplay(false)
 	if result_label != null:
@@ -1324,12 +1375,15 @@ func _input(event: InputEvent) -> void:
 			_cancel_drag()
 		elif settings_panel != null and settings_panel.visible:
 			settings_panel.visible = false
-		elif debug_panel != null and debug_panel.visible:
-			debug_panel.visible = false
 		elif seed_panel != null and seed_panel.visible:
 			seed_panel.visible = false
 		elif game_over_panel != null and game_over_panel.visible:
 			game_over_panel.visible = false
+		elif OS.get_name() == "Android":
+			# Back at the board's top level leaves the app: routing to
+			# main.tscn would just re-deal the same game (there's no
+			# game-select menu).
+			get_tree().quit()
 		else:
 			get_tree().change_scene_to(load("res://main.tscn"))
 	elif event is InputEventMouseMotion:

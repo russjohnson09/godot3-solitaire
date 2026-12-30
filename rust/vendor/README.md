@@ -6,8 +6,8 @@ vendored from is the published 0.11.3 release on crates.io —
 [`gdnative-core`](https://crates.io/crates/gdnative-core/0.11.3) and
 [`gdnative-sys`](https://crates.io/crates/gdnative-sys/0.11.3) (upstream
 repository: <https://github.com/godot-rust/godot-rust>). Everything here is
-byte-identical to that release except the four changes below (plus the
-`Cargo.toml` normalization `cargo vendor` applies). Four changes vs. upstream:
+byte-identical to that release except the five changes below (plus the
+`Cargo.toml` normalization `cargo vendor` applies). Five changes vs. upstream:
 
 1. **`gdnative-core/src/export/method.rs`** — zero-argument `#[method]` calls
    arrive from Godot 3 with a null `args` pointer under newer rustc;
@@ -30,3 +30,10 @@ byte-identical to that release except the four changes below (plus the
    `api_wrapper.rs` (`godot_register_native_call_type`). With the opaque-struct
    bug it was never pulled in transitively; the explicit allowlist emits it
    unconditionally.
+
+5. **`gdnative-sys/build.rs`** — the `de::Visitor`/`de::Seq` impls and
+   `ArgumentBuilder` helper are hoisted out of `Deserialize::begin` to
+   module scope: rustc's `non_local_definitions` lint flags the nested
+   `impl` and CI compiles with warnings denied
+   (`actions-rust-lang/setup-rust-toolchain` sets
+   `CARGO_BUILD_WARNINGS=deny`).

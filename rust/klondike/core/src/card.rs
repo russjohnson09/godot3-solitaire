@@ -1,4 +1,4 @@
-//! A single playing card: suit, rank (1 = Ace … 13 = King), face state.
+//! A single playing card: suit, rank (1 = Ace ... 13 = King), face state.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Suit {
@@ -11,7 +11,7 @@ pub enum Suit {
 impl Suit {
     pub const ALL: [Suit; 4] = [Suit::Spades, Suit::Hearts, Suit::Diamonds, Suit::Clubs];
 
-    /// Index of this suit's foundation pile (0–3, in `Suit::ALL` order).
+    /// Index of this suit's foundation pile (0-3, in `Suit::ALL` order).
     pub fn index(self) -> usize {
         match self {
             Suit::Spades => 0,
@@ -75,7 +75,7 @@ impl Card {
         self.rank == 1
     }
 
-    /// Rank label: `A`, `2`–`10`, `J`, `Q`, or `K`.
+    /// Rank label: `A`, `2`-`10`, `J`, `Q`, or `K`.
     pub fn rank_label(&self) -> String {
         match self.rank {
             1 => "A".to_string(),
@@ -91,8 +91,8 @@ impl Card {
         format!("{}{}", self.rank_label(), self.suit.letter())
     }
 
-    /// File name of this card's SVG in `godot/solitaire_godot3/assets/cards/` in the
-    /// board_games Godot project, following the
+    /// File name of this card's SVG in `godot/solitaire_godot3/assets/cards/`,
+    /// following the
     /// `{Rank}_of_{Suit}.svg` pattern documented in
     /// `docs/ASSETS_USED.MD` (e.g. `Ace_of_Spades.svg`, `10_of_Hearts.svg`).
     /// Front-ends use it to load card art and the asset updater

@@ -287,7 +287,7 @@ fn foundation_move_is_safe(game: &KlondikeGame, card: Card) -> bool {
 
 /// Compact, history-free fingerprint of everything that affects future
 /// play: stock, waste, foundations, tableau (suit, rank, face state,
-/// order, pile lengths) and — only when the config bounds redeals —
+/// order, pile lengths) and - only when the config bounds redeals -
 /// passes used. `moves_made` is deliberately excluded (it changes on
 /// every action and would defeat loop detection), and so is
 /// `passes_used` for unlimited-pass games: there it never affects
@@ -311,8 +311,8 @@ fn state_key(game: &KlondikeGame) -> Vec<u8> {
 }
 
 /// FNV-1a hash of [`state_key`], used for the autoplay visited set.
-/// A hash collision can only make the heuristic player stop early —
-/// never produce an illegal move — unlike the exact keys the
+/// A hash collision can only make the heuristic player stop early -
+/// never produce an illegal move - unlike the exact keys the
 /// winnability solver relies on.
 fn state_hash(game: &KlondikeGame) -> u64 {
     const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;

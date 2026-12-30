@@ -5,13 +5,20 @@ target
 #   .import/          auto-imported binaries (.stex, ...) -- the *.import
 #                     sidecar files next to assets ARE committed (they
 #                     carry the per-asset import settings)
-#   export_presets.cfg  Godot 3.x stores Android keystore credentials
-#                     here; must not be committed
 #   *.translation     binary imported translations (none here yet)
 #   .mono/            Mono-only (unused)
+#
+# export_presets.cfg IS committed (baseline presets for everyone) --
+# its keystore/* fields stay empty; Android credentials are injected
+# at export time and must never be committed (see
+# docs/technical/deploy_targets/android/ANDROID.MD).
 .import/
-export_presets.cfg
 *.translation
 .mono/
-bin/*.so
-bin/*.dll
+keystores/
+**/bin/**/*.so
+**/bin/**/*.dll
+godot/solitaire_godot3/dist/
+
+# Local agent/CI watch logs - visibility only, never commit
+logs/

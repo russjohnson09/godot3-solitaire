@@ -42,7 +42,7 @@ impl SmallRng {
     }
 }
 
-/// In-place Fisher–Yates shuffle driven by `seed`.
+/// In-place Fisher-Yates shuffle driven by `seed`.
 pub fn shuffle_deck(deck: &mut [Card], seed: u64) {
     let mut rng = SmallRng::new(seed);
     for i in (1..deck.len()).rev() {

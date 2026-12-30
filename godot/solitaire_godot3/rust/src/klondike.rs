@@ -6,19 +6,19 @@
 //! `docs/KLONDIKE_SOLITAIRE_RULES.MD`); this node owns a
 //! [`KlondikeGame`], a click-selection model, and end-of-game
 //! detection, and exposes them to GDScript through `#[method]`s and
-//! signals. Every piece of presentation — card textures, pile
-//! layout, highlights, win/lose overlay — lives in the Godot scenes
+//! signals. Every piece of presentation - card textures, pile
+//! layout, highlights, win/lose overlay - lives in the Godot scenes
 //! (`godot/solitaire_godot3/klondike/`), so restyling never touches
 //! Rust.
 //!
-//! Interaction model (mirrors the ggez app): click a card to pick it
-//! up (only movable cards select — a valid descending alternating
+//! Interaction model: click a card to pick it
+//! up (only movable cards select - a valid descending alternating
 //! tableau run, the waste top, or a foundation top when retreat is
 //! enabled), then click a destination pile or foundation to drop it.
 //! Clicking the stock draws; Undo reverses the last action; Auto
 //! sweeps waste/tableau tops to the foundations.
 //!
-//! Signals emitted: `board_changed` (positions or selection changed —
+//! Signals emitted: `board_changed` (positions or selection changed -
 //! scenes rebuild from the query methods) and `game_over(won)` (the
 //! deal ended, exactly once per end state).
 
@@ -66,7 +66,7 @@ pub struct KlondikeCore {
 
 impl KlondikeCore {
     /// Rules the Godot front-end plays by: the casual defaults
-    /// (draw 1, unlimited stock passes) plus foundation retreat —
+    /// (draw 1, unlimited stock passes) plus foundation retreat -
     /// moving a foundation top card back to the tableau is a legal
     /// Klondike move.
     fn godot_config() -> GameConfig {
@@ -232,7 +232,7 @@ impl KlondikeCore {
     /// Install the debug position that is exactly one foundation
     /// move from winning (51 cards up, King of Spades face-up on
     /// tableau pile 0). For exercising win handling without playing
-    /// a full deal — see `KlondikeGame::set_debug_one_move_from_win`.
+    /// a full deal - see `KlondikeGame::set_debug_one_move_from_win`.
     #[method]
     fn debug_one_move_from_win(&mut self, #[base] owner: &Node) {
         self.game.set_debug_one_move_from_win();
@@ -245,7 +245,7 @@ impl KlondikeCore {
     /// Install the debug position one waste-to-tableau move away from
     /// the fully open endgame (`can_auto_finish`): every card face-up,
     /// stock empty, and a lone waste card that must first land on a
-    /// tableau pile. For exercising the "Auto check" button — see
+    /// tableau pile. For exercising the "Auto check" button - see
     /// `KlondikeGame::set_debug_one_move_from_auto_finish`.
     #[method]
     fn debug_one_move_from_auto_finish(&mut self, #[base] owner: &Node) {
@@ -295,8 +295,8 @@ impl KlondikeCore {
         moved as i64
     }
 
-    /// Whether the deal reached the fully open endgame — stock and
-    /// waste empty, no face-down tableau card — so an "Auto check"
+    /// Whether the deal reached the fully open endgame - stock and
+    /// waste empty, no face-down tableau card - so an "Auto check"
     /// button may be offered (see `KlondikeGame::can_auto_finish`).
     #[method]
     fn can_auto_finish(&self) -> bool {
@@ -305,7 +305,7 @@ impl KlondikeCore {
 
     /// Apply the greedy autoplay AI's next move (see
     /// `klondike_core::ai`). Returns whether a move was applied;
-    /// false means the AI is finished — the game is won or every
+    /// false means the AI is finished - the game is won or every
     /// remaining move revisits a known position.
     #[method]
     fn autoplay_step(&mut self, #[base] owner: &Node) -> bool {
@@ -348,7 +348,7 @@ impl KlondikeCore {
         self.pick(owner, Selection::Tableau { pile, start: index })
     }
 
-    /// Pick up the top card of foundation `suit` — only possible
+    /// Pick up the top card of foundation `suit` - only possible
     /// when the game config allows foundation retreat (this
     /// front-end enables it; the core's own default is off).
     /// Returns whether the selection changed.
@@ -425,7 +425,7 @@ impl KlondikeCore {
         })
     }
 
-    /// Drop the picked-up single card onto foundation `suit` — the
+    /// Drop the picked-up single card onto foundation `suit` - the
     /// slot must match the card's own suit (foundations build one
     /// suit each). Returns whether the move happened.
     #[method]

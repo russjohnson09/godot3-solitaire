@@ -1,0 +1,106 @@
+name: Build
+
+# Per-PR build + export check: runs the Godot smoke tests and exports
+# every committed preset (Android, Windows Desktop, Raspberry Pi
+# arm64/arm32, Linux x86_64). Modeled on godot3-platform's build.yml.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "3.6.3"
+  GODOT_DL: "https://github.com/godotengine/godot/releases/download/3.6.3-stable"
+  # setup-rust-toolchain sets CARGO_BUILD_WARNINGS=deny, which uncaps
+  # warnings in every dependency (vendored gdnative crates included) -
+  # this job verifies exports build, it is not a lint gate.
+  CARGO_BUILD_WARNINGS: "warn"
+
+jobs:
+  changes:
+    name: Detect relevant changes
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.filter.outputs.build }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v3
+        id: filter
+        # Only meaningful on pull_request; on workflow_dispatch the
+        # output stays empty and the jobs run.
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            build:
+              - 'godot/**'
+              - 'rust/**'
+              - 'scripts/**'
+              - '.github/workflows/**'
+
+  tests:
+    name: Scene-tree smoke tests
+    needs: changes
+    if: needs.changes.outputs.build != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install xvfb + build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb clang libclang-dev
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot-ci
+          key: godot-${{ env.GODOT_VERSION }}-x11-${{ runner.os }}
+
+      - name: Install Godot editor
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.local/share/godot-ci ~/.local/bin
+          if [ ! -x ~/.local/share/godot-ci/godot ]; then
+            curl -fSL -o /tmp/godot.zip "$GODOT_DL/Godot_v${GODOT_VERSION}-stable_x11.64.zip"
+            unzip -o /tmp/godot.zip -d /tmp/godot
+            mv "/tmp/godot/Godot_v${GODOT_VERSION}-stable_x11.64" ~/.local/share/godot-ci/godot
+            chmod +x ~/.local/share/godot-ci/godot
+          fi
+          ln -sf ~/.local/share/godot-ci/godot ~/.local/bin/godot
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          godot --version
+
+      # bin/libsolitaire_godot3.so (X11.64/Server.64) must exist for the
+      # tests; --no-default-features builds against the vendored
+      # gdnative_api.json (no GODOT_BIN regeneration needed).
+      - name: Build GDNative library (host)
+        run: |
+          cd godot/solitaire_godot3
+          NO_DEFAULT_FEATURES=1 bash ./build.sh
+
+      # .import/ isn't committed; the 3.x editor ignores -q and never
+      # exits on its own, so timeout kills it (exit 124 is OK).
+      - name: Import project assets
+        run: |
+          cd godot/solitaire_godot3
+          xvfb-run -a timeout -k 10 120 godot -e --no-window --path . || [ $? -eq 124 ]
+          [ -n "$(ls -A .import)" ]
+
+      - name: Run smoke tests
+        run: |
+          cd godot/solitaire_godot3
+          xvfb-run -a env GODOT3=godot bash ./test.sh
+
+  exports:
+    name: Export all presets
+    needs: changes
+    if: needs.changes.outputs.build != 'false'
+    uses: ./.github/workflows/export-all.yml
+    secrets: inherit

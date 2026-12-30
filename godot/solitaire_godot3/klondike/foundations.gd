@@ -1,10 +1,10 @@
 tool
 extends Control
 ## All four Klondike foundation piles in one row at the top of the
-## board area, aligned to tableau columns 4–7 (column 3 stays clear
+## board area, aligned to tableau columns 4-7 (column 3 stays clear
 ## per docs/game_docs/gdd/klondike/BOARD_SETUP.MD). Each child is a
 ## foundation.tscn instance. The piles are interchangeable display
-## slots — the board decides which suit each one shows. This script
+## slots - the board decides which suit each one shows. This script
 ## lays them out, pushes card state down from the board, and
 ## re-emits pile presses with the slot index.
 ##
@@ -32,7 +32,7 @@ func _ready() -> void:
 	_layout_piles()
 
 
-## Position the four piles on tableau columns 4–7: same left margin
+## Position the four piles on tableau columns 4-7: same left margin
 ## and column pitch as the tableau, so the rightmost foundation's
 ## right edge is flush with the rightmost column's.
 ## `card` is the board's computed card size (card_w x card_h).

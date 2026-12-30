@@ -478,7 +478,7 @@ fn auto_finish_debug_position_needs_one_waste_to_tableau_move() {
     assert_eq!(game.moves_made, 0);
     assert_eq!(game.passes_used, 0);
     // The 5 of Hearts cannot go straight to its foundation (the 4 is
-    // still on the tableau) and lands only on pile 0's 6 of Spades —
+    // still on the tableau) and lands only on pile 0's 6 of Spades -
     // pile 1's top is the wrong-colour 6 of Hearts.
     assert!(!game.move_to_foundation(Source::Waste));
     assert!(!game.move_to_tableau(Source::Waste, 1));

@@ -4,7 +4,7 @@
 //! This is a heuristic, not a solver: [`rate_seed`] plays each deal
 //! with the same [`Autoplay`](crate::ai::Autoplay) used for autoplay
 //! mode and scores it by move count. Deals the greedy player cannot
-//! win score worst regardless of how close it got — pair the score
+//! win score worst regardless of how close it got - pair the score
 //! with [`is_winnable`](crate::ai::is_winnable) if a true
 //! winnability check is needed for a shortlisted seed.
 
@@ -24,7 +24,7 @@ pub struct SeedRating {
     /// Whether play stopped at the step budget rather than reaching
     /// a win or a dead end.
     pub hit_step_limit: bool,
-    /// Face-down tableau cards in the initial deal — a rough static
+    /// Face-down tableau cards in the initial deal - a rough static
     /// difficulty signal useful for ranking losses.
     pub face_down_at_deal: usize,
     /// Sort key: autoplay move count for wins, `usize::MAX` for

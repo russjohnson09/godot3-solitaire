@@ -3,7 +3,7 @@ extends TextureRect
 ## A single Klondike card: face or back.
 ##
 ## The scene carries `rect_min_size` purely as an editor
-## preview size — at runtime `_ready` clears it so the card can
+## preview size - at runtime `_ready` clears it so the card can
 ## shrink to fit whatever control it's placed inside (foundation
 ## piles, board slots). Parents drive the actual rect: board cards
 ## get position/size from the layout code; pile children use
@@ -19,7 +19,7 @@ extends TextureRect
 export var highlight_color: Color = Color(1.3, 1.22, 0.72)
 
 ## Face-down texture used when `card_info.face_up` is false, e.g.
-## "Back01.svg". All face-down cards share one back — the board's
+## "Back01.svg". All face-down cards share one back - the board's
 ## Settings "Card back" option chooses which.
 export var default_back: String = "Back01.svg"
 
@@ -44,7 +44,7 @@ func _ready() -> void:
 	stretch_mode = TextureRect.STRETCH_SCALE
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not Engine.editor_hint:
-		# Preview size only — real size comes from the parent.
+		# Preview size only - real size comes from the parent.
 		rect_min_size = Vector2.ZERO
 	if rect_size.y > 0:
 		badge.add_font_override("font", _font_at_size(int(rect_size.y * 0.16)))

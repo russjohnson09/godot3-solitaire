@@ -1,4 +1,4 @@
-//! Scans a range of Klondike seeds and prints the "easiest" ones —
+//! Scans a range of Klondike seeds and prints the "easiest" ones -
 //! deals the greedy autoplay AI wins in the fewest moves.
 //!
 //! Usage:

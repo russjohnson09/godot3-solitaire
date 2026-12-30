@@ -1,0 +1,13 @@
+[package]
+name = "solitaire-tools"
+version = "0.1.0"
+edition = "2021"
+
+[lints.rust]
+unsafe_code = "warn"
+
+[lints.clippy]
+all = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"

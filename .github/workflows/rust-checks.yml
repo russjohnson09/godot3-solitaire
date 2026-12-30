@@ -11,6 +11,14 @@ on:
 permissions:
   contents: read
 
+env:
+  # setup-rust-toolchain sets CARGO_BUILD_WARNINGS=deny, which also
+  # uncaps warnings in the vendored gdnative path-deps (upstream
+  # static-mut warnings on newer rustc) and kills the build before
+  # clippy runs. Lint gating lives in the explicit `-- -D warnings`
+  # clippy args below, which apply to our crates.
+  CARGO_BUILD_WARNINGS: "warn"
+
 jobs:
   changes:
     name: Detect relevant changes
@@ -96,7 +104,7 @@ jobs:
           # builds against the vendored gdnative_api.json and still
           # exercises compile + clippy.
           specs="rust/klondike
-godot/solitaire_godot3/rust solitaire_godot3 --no-default-features"
+            godot/solitaire_godot3/rust solitaire_godot3 --no-default-features"
 
           # Each crate dir is its own cargo workspace with its own
           # target/, so builds run in parallel without a lock. Status

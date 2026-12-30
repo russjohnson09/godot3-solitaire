@@ -3,7 +3,7 @@ extends Control
 ## One Klondike foundation pile: a rectangle slot with a card.tscn
 ## child that anchor-fits the pile rect (the board sets
 ## position/size, so the card is always resized to fit). Presses
-## anywhere on the pile — empty slot or top card — forward the raw
+## anywhere on the pile - empty slot or top card - forward the raw
 ## input event as `card_input`; the board decides what a press
 ## means (a drop target, or picking the top card back up for
 ## foundation retreat).
@@ -35,7 +35,7 @@ func set_highlighted(on: bool) -> void:
 	card.set_highlighted(on)
 
 
-## The displayed card node (invisible while the pile is empty) —
+## The displayed card node (invisible while the pile is empty) -
 ## the board hides it during a drag so the ghost fan replaces it.
 func top_card() -> TextureRect:
 	return card

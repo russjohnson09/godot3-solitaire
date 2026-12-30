@@ -7,7 +7,7 @@ extends SceneTree
 ## swapping. These cover the GDScript view layer that the
 ## core-driven tests (test_klondike*.gd) don't touch; no Rust
 ## extension is needed. Run:
-##   godot --headless --audio-driver Dummy --path godot/board_games \
+##   godot --headless --audio-driver Dummy --path godot/solitaire_godot3 \
 ##     -s res://tests/test_klondike_widgets.gd
 
 var failures := 0

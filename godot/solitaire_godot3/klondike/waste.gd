@@ -37,7 +37,7 @@ func set_state(infos: Array) -> void:
 
 
 ## The top (rightmost, clickable) waste card node, or null when the
-## waste is empty — used by the board for selection highlighting.
+## waste is empty - used by the board for selection highlighting.
 func top_card():
 	return _cards[_cards.size() - 1] if _cards.size() > 0 else null
 
