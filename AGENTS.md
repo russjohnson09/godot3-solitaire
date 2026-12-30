@@ -201,9 +201,11 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   only game, and Android is the primary deploy target (see
   `docs/technical/deploy_targets/`).
 - **Screen-size previews**: `scripts/run-at-size.sh <gamehat|phone|
-  phone-tall|WxH> [--touch] [--insets l,t,r,b]` launches the game at
-  a preset size - it sets `KLONDIKE_WINDOW` (read in `main.gd`),
-  `KLONDIKE_TOUCH_UI` and `KLONDIKE_SAFE_INSETS` (board.gd).
+  phone-tall|WxH> [--scale N] [--touch] [--insets l,t,r,b]` launches
+  the game at a preset size - it sets `KLONDIKE_WINDOW`/`KLONDIKE_SCALE`
+  (read in `main.gd`; presets render the device's real canvas,
+  viewport-stretched), `KLONDIKE_TOUCH_UI` and `KLONDIKE_SAFE_INSETS`
+  (board.gd).
 - **Fonts**: Godot 3 has no `font_size` theme item - sizes live in
   `DynamicFont` resources under `fonts/` (`lato_regular_*`,
   `lato_bold_*`, `imfell_*` per size), referenced by the theme and

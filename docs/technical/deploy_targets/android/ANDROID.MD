@@ -153,8 +153,11 @@ fakes notch/gesture-bar insets in canvas units
 ./scripts/run-at-size.sh phone --touch --insets 0,0,0,32
 ```
 
-Presets: `gamehat` (480x320, the Pi 3B GAME HAT panel), `phone`
-(2400x1080), `phone-tall` (2340x1080), or a literal `WxH`.
+Presets render the device's REAL canvas, viewport-stretched so the
+preview is pixel-faithful: `gamehat` (480x320 at 2x, the Pi 3B
+GAME HAT panel), `phone` (2400x1080 at 0.5x), `phone-tall`
+(2340x1080 at 0.5x); `--scale N` overrides the scale, or pass a
+literal `WxH` for 1:1.
 
 ## Constraints and risks
 

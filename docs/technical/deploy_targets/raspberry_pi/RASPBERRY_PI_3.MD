@@ -34,17 +34,19 @@ actually use the VideoCore IV (Xvfb cannot).
 
 ## Screen-size preview (GAME HAT panel)
 
-The GAME HAT's panel is 480x320. To preview the board at that size on
-a desktop without touching project settings:
+The GAME HAT's panel is 480x320. To preview the board at that exact
+size on a desktop without touching project settings:
 
 ```bash
 ./scripts/run-at-size.sh gamehat
 ```
 
-The script sets `KLONDIKE_WINDOW` and execs Godot (GODOT3 env var for
-the binary, same convention as test.sh); it also takes a literal `WxH`
-or the `phone`/`phone-tall` presets (see `main.gd`), and `--touch` to
-force the touch layout.
+The preset renders the panel's real 480x320 canvas, viewport-stretched
+2x into a 960x640 window (fonts and layout are pixel-faithful, just
+bigger); `--scale N` overrides the scale, `WxH` gives any literal
+size. The script sets `KLONDIKE_WINDOW`/`KLONDIKE_SCALE` and execs
+Godot (GODOT3 env var for the binary, same convention as test.sh);
+`--touch` forces the touch layout.
 
 ## Why the project shape is light
 

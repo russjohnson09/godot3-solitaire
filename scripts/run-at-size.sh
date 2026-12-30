@@ -1,14 +1,18 @@
 #!/bin/sh
-# Run the game with a preset or literal window size (layout previews
-# on desktop). Sets the env vars main.gd/board.gd read, then execs
-# the Godot 3 binary on godot/solitaire_godot3.
+# Run the game with a preset or literal canvas size (layout previews
+# on desktop). Each preset renders the device's REAL canvas size and
+# lets Godot's screen stretch scale it to the window - the preview's
+# layout, fonts included, is exactly what the device shows; only the
+# window scale differs. Sets the env vars main.gd/board.gd read,
+# then execs the Godot 3 binary on godot/solitaire_godot3.
 #
-# Presets:  gamehat = 480x320 (Pi 3B GAME HAT panel)
-#           phone = 2400x1080 (20:9 phone, landscape)
-#           phone-tall = 2340x1080 (19.5:9 phone, landscape)
+# Presets:  gamehat    - Pi 3B GAME HAT panel: canvas 480x320, 2x
+#           phone      - 20:9 phone landscape: canvas 2400x1080, 0.5x
+#           phone-tall - 19.5:9 phone landscape: canvas 2340x1080, 0.5x
 #
 # Usage:
 #   ./scripts/run-at-size.sh gamehat
+#   ./scripts/run-at-size.sh gamehat --scale 3
 #   ./scripts/run-at-size.sh phone --touch --insets 0,0,0,32
 #   ./scripts/run-at-size.sh 1920x800 -- <extra godot args>
 #
@@ -16,13 +20,11 @@
 # first of godot/godot3/godot-3 on PATH.
 set -eu
 
-size="${1:?usage: run-at-size.sh <gamehat|phone|phone-tall|WxH> [--touch] [--insets l,t,r,b] [-- <godot args>]}"
+size="${1:?usage: run-at-size.sh <gamehat|phone|phone-tall|WxH> [--scale N] [--touch] [--insets l,t,r,b] [-- <godot args>]}"
 shift
 
 case "$size" in
-    gamehat)    KLONDIKE_WINDOW=480x320 ;;
-    phone)      KLONDIKE_WINDOW=2400x1080 ;;
-    phone-tall) KLONDIKE_WINDOW=2340x1080 ;;
+    gamehat|phone|phone-tall) KLONDIKE_WINDOW="$size" ;;
     *)
         case "$size" in
             *x*) KLONDIKE_WINDOW="$size" ;;
@@ -34,6 +36,8 @@ export KLONDIKE_WINDOW
 while [ $# -gt 0 ]; do
     case "$1" in
         --touch) export KLONDIKE_TOUCH_UI=1 ;;
+        --scale) shift; export KLONDIKE_SCALE="${1:?--scale needs a number}" ;;
+        --scale=*) export KLONDIKE_SCALE="${1#--scale=}" ;;
         --insets) shift; export KLONDIKE_SAFE_INSETS="${1:?--insets needs l,t,r,b}" ;;
         --insets=*) export KLONDIKE_SAFE_INSETS="${1#--insets=}" ;;
         --) shift; break ;;

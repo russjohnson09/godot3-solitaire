@@ -6,16 +6,23 @@ extends Node
 ##
 ## Screen-size previews (dev, desktop): set KLONDIKE_WINDOW to a named
 ## preset or a literal "WxH" before launch -
-##   KLONDIKE_WINDOW=gamehat   Pi 3B GAME HAT panel (480x320)
-##   KLONDIKE_WINDOW=phone     20:9 phone, landscape (2400x1080)
-##   KLONDIKE_WINDOW=1920x800  any size
-## Combine with KLONDIKE_TOUCH_UI=1 and KLONDIKE_SAFE_INSETS=l,t,r,b
-## (board.gd) for the phone layout and notch insets.
+##   KLONDIKE_WINDOW=gamehat   Pi 3B GAME HAT panel (480x320 at 2x)
+##   KLONDIKE_WINDOW=phone     20:9 phone, landscape (2400x1080 at 0.5x)
+##   KLONDIKE_WINDOW=1920x800  any size, 1:1
+## Each preset renders the device's REAL canvas size and lets Godot's
+## screen stretch scale it to the window - the layout, fonts included,
+## is exactly what the device shows. KLONDIKE_SCALE overrides the
+## preset's scale. Combine with KLONDIKE_TOUCH_UI=1 and
+## KLONDIKE_SAFE_INSETS=l,t,r,b (board.gd), or run
+## scripts/run-at-size.sh which sets all of this.
 
 const WINDOW_PRESETS = {
-	"gamehat": Vector2(480.0, 320.0),
-	"phone": Vector2(2400.0, 1080.0),
-	"phone-tall": Vector2(2340.0, 1080.0),
+	# Real canvas size of the device, and a preview scale that makes
+	# the desktop window comfortable. Stretch "keep" preserves the
+	# ratio, so only scale changes between preview and device.
+	"gamehat": {"canvas": Vector2(480.0, 320.0), "scale": 2.0},
+	"phone": {"canvas": Vector2(2400.0, 1080.0), "scale": 0.5},
+	"phone-tall": {"canvas": Vector2(2340.0, 1080.0), "scale": 0.5},
 }
 
 
@@ -28,9 +35,25 @@ func _apply_window_size() -> void:
 	var spec: String = OS.get_environment("KLONDIKE_WINDOW").strip_edges().to_lower()
 	if spec.empty():
 		return
+	var canvas: Vector2 = Vector2.ZERO
+	var scale: float = 1.0
 	if WINDOW_PRESETS.has(spec):
-		OS.set_window_size(WINDOW_PRESETS[spec])
+		canvas = WINDOW_PRESETS[spec]["canvas"]
+		scale = WINDOW_PRESETS[spec]["scale"]
+	else:
+		var parts: PoolStringArray = spec.split("x")
+		if parts.size() == 2 and parts[0].is_valid_float() and parts[1].is_valid_float():
+			canvas = Vector2(parts[0].to_float(), parts[1].to_float())
+	var scale_spec: String = OS.get_environment("KLONDIKE_SCALE")
+	if not scale_spec.empty() and scale_spec.is_valid_float():
+		scale = scale_spec.to_float()
+	if canvas == Vector2.ZERO or scale <= 0.0:
 		return
-	var parts: PoolStringArray = spec.split("x")
-	if parts.size() == 2 and parts[0].is_valid_float() and parts[1].is_valid_float():
-		OS.set_window_size(Vector2(parts[0].to_float(), parts[1].to_float()))
+	OS.set_window_size(Vector2(canvas.x * scale, canvas.y * scale))
+	if scale != 1.0:
+		# Viewport stretch renders the scene at the device's real
+		# canvas size and blits it scaled - fonts scale too, so the
+		# preview is pixel-faithful, not just ratio-faithful.
+		get_tree().set_screen_stretch(
+			SceneTree.STRETCH_MODE_VIEWPORT, SceneTree.STRETCH_ASPECT_KEEP, canvas
+		)
