@@ -21,3 +21,22 @@ xvfb-run -a -s "-screen 0 1480x1000x24" godot \
     --rendering-driver opengl3 --audio-driver Dummy \
     --resolution 1280x800 --path . \
     res://tools/capture_klondike_screenshots.tscn
+
+# The reference phone (Moto G Stylus 5G 2024): touch layout + the
+# camera-band / gesture-bar insets the preset bakes in (main.gd):
+xvfb-run -a -s "-screen 0 2600x1200x24" \
+    env KLONDIKE_SCREENSHOT_SIZE=2400x1080 \
+        KLONDIKE_SCREENSHOT_DIR=res://screenshots/phone \
+        KLONDIKE_TOUCH_UI=1 \
+        KLONDIKE_SAFE_INSETS=105,0,0,60 \
+    godot --rendering-driver opengl3 --audio-driver Dummy \
+    --resolution 2400x1080 --path . \
+    res://tools/capture_klondike_screenshots.tscn
+
+# The Pi 3B GAME HAT panel (480x320, desktop UI - no touch/insets):
+xvfb-run -a -s "-screen 0 680x500x24" \
+    env KLONDIKE_SCREENSHOT_SIZE=480x320 \
+        KLONDIKE_SCREENSHOT_DIR=res://screenshots/gamehat \
+    godot --rendering-driver opengl3 --audio-driver Dummy \
+    --resolution 480x320 --path . \
+    res://tools/capture_klondike_screenshots.tscn

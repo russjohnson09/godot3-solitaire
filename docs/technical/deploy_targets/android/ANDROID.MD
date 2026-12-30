@@ -156,10 +156,10 @@ fakes notch/gesture-bar insets in canvas units
 
 ```bash
 ./scripts/run-at-size.sh phone --touch --insets 0,0,0,32
-# Moto G Stylus 5G (2024): camera band left + gesture bar bottom,
-# roughly 60px each at its 2400x1080 canvas (24dp at 2.5 density;
-# ~120px bottom with 3-button nav):
-./scripts/run-at-size.sh moto-g-stylus --touch --insets 60,0,0,60
+# Moto G Stylus 5G (2024): the preset already carries its insets
+# (camera band left + gesture bar bottom); --insets overrides:
+./scripts/run-at-size.sh moto-g-stylus --touch
+./scripts/run-at-size.sh moto-g-stylus --touch --insets 105,0,0,60
 ```
 
 Presets render the device's REAL canvas, viewport-stretched so the
@@ -168,10 +168,15 @@ GAME HAT panel), `phone` / `moto-g-stylus` (2400x1080 at 0.5x),
 `phone-tall` (2340x1080 at 0.5x); `--scale N` overrides the scale,
 or pass a literal `WxH` for 1:1.
 
-Phones do not publish cutout pixel sizes - Android exposes them per
-device at runtime (DisplayCutout / WindowInsets), which is what
-`OS.get_window_safe_area()` already reads; `--insets` is for
-previewing those values on desktop.
+The reference phone's real cutout geometry comes from the "boston"
+(XT2419) device tree: `config_mainBuiltInDisplayCutout` is a
+**100x105px** region centered on the top edge (portrait
+`status_bar_height` is the same 105px), and its gesture bar is
+24dp ~ **60px** at 2.5 density - so landscape insets are
+**105,0,0,60**, the preset's baked-in default
+(`evoxdl/android_device_motorola_boston` on GitHub). `OS.
+get_window_safe_area()` reads these on the device itself;
+`--insets` only previews them on desktop.
 
 ## Emulator preview (real Android insets)
 
@@ -194,13 +199,26 @@ adb emu kill                                                  # when done
 
 Measured on `Medium_Phone_API_36.0` (landscape, gesture nav):
 status/nav bars inset **63px** top and bottom (24dp at 420dpi),
-edge-swipe zones 78px left/right, **no display cutout** (its
-ScreenDecorOverlay is rounded-corner only). On the Moto G Stylus
-(2.5 density) the same bars are ~60px - and its camera band adds a
-left inset the AVD does not have, so `--insets` still approximates
-what the AVD cannot. For the real values on the reference phone
-itself: `adb shell dumpsys display` / `dumpsys window` on the
-device, or read `OS.get_window_safe_area()` in the running app.
+edge-swipe zones 78px left/right, **no display cutout** by
+default (its ScreenDecorOverlay is rounded-corner only).
+
+The AVD CAN fake a cutout - the same overlay Developer Options
+toggles ("Simulate a display with a cutout"):
+
+```bash
+adb shell cmd overlay list | grep -i cutout   # hole/tall/corner/...
+adb shell cmd overlay enable com.android.internal.display.cutout.emulation.hole
+```
+
+The `hole` overlay produces a real `DisplayCutout` - landscape
+`get_window_safe_area()` then reports a **136px** left inset and
+the board shifts right exactly like the phone. Its geometry is
+generic (~52dp, bigger than the boston spec's 105px), so it
+verifies the inset plumbing, not the exact numbers; the preset
+uses the device-tree values instead. For ground truth on the
+reference phone itself: `adb shell dumpsys display` /
+`dumpsys window` on the device, or read
+`OS.get_window_safe_area()` in the running app.
 
 For image comparisons, feed the emulator board's seed watermark
 back to the capture tool so both render the same deal:
@@ -229,7 +247,7 @@ On the reference phone (Moto G Stylus 5G 2024) where possible:
 
 - [ ] APK installs and launches; landscape lock holds; camera band
       and gesture bar don't cover the top bar or either corner
-      watermark (compare with `--insets 60,0,0,60` preview)
+      watermark (compare with `--insets 105,0,0,60` preview)
 - [ ] Cards are sharp (mip level near draw size), no shimmering
       while dragging
 - [ ] Tap targets comfortable; drag-mode moves cards; pick/drop mode

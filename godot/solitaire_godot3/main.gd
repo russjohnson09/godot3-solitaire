@@ -2,7 +2,8 @@ extends Node
 ## Entry point: hands off to the Klondike board immediately. One
 ## scene serves every target - board.gd adapts to touch hosts itself
 ## (touch-scaled UI, safe-area insets, Back-quits-at-top-level on
-## Android); the board's "Menu" button and Esc-exit route back here.
+## Android); the board's Settings > "Menu" button and Esc-exit route
+## back here.
 ##
 ## Screen-size previews (dev, desktop): set KLONDIKE_WINDOW to a named
 ## preset or a literal "WxH" before launch -
@@ -23,9 +24,17 @@ const WINDOW_PRESETS = {
 	# ratio, so only scale changes between preview and device.
 	"gamehat": {"canvas": Vector2(480.0, 320.0), "scale": 2.0},
 	# The reference phone target (see ANDROID.MD): Moto G Stylus 5G
-	# (2024), 2400x1080, 20:9.
-	"phone": {"canvas": Vector2(2400.0, 1080.0), "scale": 0.5},
-	"moto-g-stylus": {"canvas": Vector2(2400.0, 1080.0), "scale": 0.5},
+	# (2024), 2400x1080, 20:9. The insets mimic its landscape camera
+	# band (left) + gesture bar (bottom). The 105px left inset is the
+	# real cutout depth from the "boston" device tree
+	# (config_mainBuiltInDisplayCutout is a 100x105px region);
+	# bottom 60px ~ the 24dp gesture bar at 2.5 density (ANDROID.MD).
+	"phone": {
+		"canvas": Vector2(2400.0, 1080.0), "scale": 0.5, "insets": "105,0,0,60"
+	},
+	"moto-g-stylus": {
+		"canvas": Vector2(2400.0, 1080.0), "scale": 0.5, "insets": "105,0,0,60"
+	},
 	"phone-tall": {"canvas": Vector2(2340.0, 1080.0), "scale": 0.5},
 }
 
@@ -44,6 +53,10 @@ func _apply_window_size() -> void:
 	if WINDOW_PRESETS.has(spec):
 		canvas = WINDOW_PRESETS[spec]["canvas"]
 		scale = WINDOW_PRESETS[spec]["scale"]
+		# Preset safe-area insets apply unless the caller overrode them.
+		var insets: String = WINDOW_PRESETS[spec].get("insets", "")
+		if not insets.empty() and OS.get_environment("KLONDIKE_SAFE_INSETS").empty():
+			OS.set_environment("KLONDIKE_SAFE_INSETS", insets)
 	else:
 		var parts: PoolStringArray = spec.split("x")
 		if parts.size() == 2 and parts[0].is_valid_float() and parts[1].is_valid_float():
