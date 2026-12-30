@@ -255,6 +255,12 @@ Conventions for new tests:
   edited in the inspector. `klondike/card.tscn` (one card face) is
   the pattern to follow; plain `new()` is only acceptable for trivial
   one-off helpers like invisible click-catcher rects.
+- This is Godot **3.x** — do not use Godot 4 API names (e.g. Control
+  position is `rect_position`, not `.position`; `custom_minimum_size`
+  is `rect_min_size`). Wrong names fail silently on `.tscn`
+  properties and as script errors on method calls, so verify against
+  the engine's own class reference: `godot --doctool <out_dir>`
+  dumps the full 3.6 class docs as XML.
 - **Custom-drawn boards/canvases must be `tool`.** Any `.gd` that
   renders via `_draw()` gets `tool` on line 1 so the scene previews
   in the editor instead of showing an empty rect. The script must

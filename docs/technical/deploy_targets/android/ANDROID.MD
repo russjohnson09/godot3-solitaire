@@ -35,8 +35,36 @@ safe-area insets; see `_apply_touch_ui`/`_apply_safe_area` in
 - Godot editor settings (`Editor > Editor Settings > Export >
   Android`): `android_sdk_path`, `java_sdk_path`, and a debug
   keystore (`debug_keystore`, user `androiddebugkey`, pass
-  `android`). Release signing needs a real keystore — set it in the
-  preset fields (kept out of the repo; the file is gitignored).
+  `android`).
+
+## Release signing
+
+**One key per project.** Sharing a single signing key across apps
+works — Android's install identity is package name + key, so any key
+can sign any app — but a dedicated key limits blast radius if it
+leaks, and lets this project be handed off without handing over the
+signing identity of every other app that key signs.
+
+The release keystore is generated once, then reused for every
+release export so the installed app can be updated:
+
+```bash
+./scripts/create-release-keystore.sh   # -> keystores/release.keystore
+```
+
+(a thin wrapper for `rust/tools/create-release-keystore.sh`; set
+`RELEASE_KEY_ALIAS`/`RELEASE_KEY_PASSWORD` to run it
+non-interactively).
+
+- `keystores/` is **gitignored** and lives at repo root — outside
+  `godot/` so it can never be bundled into an export.
+- The preset points at it relatively (`keystore/release =
+  "../../keystores/release.keystore"`) with `release_user` /
+  `release_password` filled in — the file is gitignored, so the
+  credentials stay local.
+- **Back up the keystore and its password together.** Losing either
+  means existing installs can never be updated — Android rejects an
+  update signed by a different key.
 
 ## Build the GDNative library
 
@@ -76,18 +104,21 @@ editor (or copy one from another machine) with:
 | version/name | `1.0` |
 | screen/orientation | 0 (landscape) |
 | screen/immersive_mode | true |
-| keystore/* | empty for debug (editor-settings keystore signs it) |
+| keystore/debug* | empty (editor-settings debug keystore signs it) |
+| keystore/release* | `../../keystores/release.keystore`, `release`, password — see "Release signing" |
 
 Then:
 
 ```bash
 godot --path godot/solitaire_godot3 --export-debug "Android" dist/klondike-debug.apk
-adb install -r dist/klondike-debug.apk
+godot --path godot/solitaire_godot3 --export "Android" dist/klondike-release.apk
+adb install -r dist/klondike-release.apk
 ```
 
-`--export` (release) needs `keystore/release*` set in the preset.
 The export embeds the staged `.so` per ABI under `lib/<abi>/` —
-`unzip -l` the APK to confirm both are present.
+`unzip -l` the APK to confirm both are present. Verify the signer
+with `apksigner verify --print-certs` — should print
+`CN=klondike-solitaire` for release builds.
 
 ## Constraints and risks
 
