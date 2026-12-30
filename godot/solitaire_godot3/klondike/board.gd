@@ -1283,7 +1283,9 @@ func _on_auto_check() -> void:
 func _update_auto_check_button() -> void:
 	if auto_check_button == null:
 		return
-	auto_check_button.visible = (
+	# The button keeps its slot at the end of the menu column - the
+	# layout stays stable while it dims in and out.
+	auto_check_button.disabled = not (
 		core != null
 		and not _preview
 		and core.can_auto_finish()

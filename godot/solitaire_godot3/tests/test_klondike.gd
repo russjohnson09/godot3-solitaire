@@ -178,17 +178,17 @@ func _run() -> void:
 	core.new_game(7)
 	yield(self, "idle_frame")
 	_check(not core.can_auto_finish(), "fresh deal cannot auto-finish")
-	_check(not auto_button.visible, "auto check hidden on a fresh deal")
+	_check(auto_button.disabled, "auto check disabled on a fresh deal")
 	won_flag[0] = false
 	core.debug_one_move_from_win()
 	yield(self, "idle_frame")
 	_check(core.can_auto_finish(), "open endgame can auto-finish")
-	_check(auto_button.visible, "auto check offered in the open endgame")
+	_check(not auto_button.disabled, "auto check enabled in the open endgame")
 	auto_button.emit_signal("pressed")
 	_check(core.is_won(), "auto check sweeps the last card to win")
 	_check(won_flag[0] == true, "auto check win fires game_over")
 	yield(self, "idle_frame")
-	_check(not auto_button.visible, "auto check hides again once won")
+	_check(auto_button.disabled, "auto check disables again once won")
 
 	# Debug options: the menu column's Settings button opens a panel
 	# holding the moved Autoplay toggle and "Force end game", which
@@ -220,7 +220,7 @@ func _run() -> void:
 	_check(not core.is_won() and not core.is_lost(), "debug endgame is playable")
 	_check(core.waste_len() == 1, "debug endgame leaves one card on the waste")
 	_check(not core.can_auto_finish(), "auto check not yet offered")
-	_check(not auto_button.visible, "auto check hidden while the waste card waits")
+	_check(auto_button.disabled, "auto check disabled while the waste card waits")
 	# The waste 5H lands only on tableau pile 0's 6S; placing it opens
 	# the endgame so the auto check sweep can finish the deal.
 	core.pick_waste()
@@ -228,7 +228,7 @@ func _run() -> void:
 	_check(core.drop_on_tableau(0), "waste card lands on the tableau")
 	yield(self, "idle_frame")
 	_check(core.can_auto_finish(), "endgame opens once the waste is empty")
-	_check(auto_button.visible, "auto check offered after the forced endgame")
+	_check(not auto_button.disabled, "auto check enabled after the forced endgame")
 	auto_button.emit_signal("pressed")
 	_check(core.is_won(), "auto check sweeps the forced endgame to a win")
 	_check(won_flag[0] == true, "forced endgame win fires game_over")
