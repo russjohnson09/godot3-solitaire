@@ -44,9 +44,11 @@ if [ -z "$PHONE_IP" ]; then
     PHONE_IP=$(
         for SUBNET in $SUBNETS; do
             seq 1 254 | xargs -P 64 -I{} sh -c '
-                out=$(curl -sk --connect-timeout 1 --max-time 2 \
-                    "https://'"$SUBNET"'.{}:'"$PORT"'/api/localsend/v2/info" 2>/dev/null)
-                case "$out" in *\"alias\"*) echo "'"$SUBNET"'.{}" ;; esac
+                for scheme in https http; do
+                    out=$(curl -sk --connect-timeout 1 --max-time 2 \
+                        "$scheme://'"$SUBNET"'.{}:'"$PORT"'/api/localsend/v2/info" 2>/dev/null)
+                    case "$out" in *\"alias\"*) echo "'"$SUBNET"'.{}"; break ;; esac
+                done
             '
         done | head -1
     )
