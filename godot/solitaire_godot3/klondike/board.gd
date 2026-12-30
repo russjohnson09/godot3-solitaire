@@ -43,6 +43,9 @@ const DRAG_STACK = 0.35 ## ghost fan offset between dragged cards, as a fraction
 ## = card_w + gap = 4/3 card_w, seven columns span 9 card widths.
 const COLUMN_GAP_RATIO = 1.0 / 3.0
 const MARGIN = 16.0
+## The menu column's top offset, matching stock_waste.gd's TOP_GAP so
+## the buttons line up with the stock/waste/foundation row.
+const MENU_TOP_GAP = 10.0
 ## Card-back choices offered under Settings, in OptionButton order.
 const CARD_BACKS = [
 	"Back01.svg", "Back02.svg", "Back03.svg", "Back04.svg",
@@ -57,6 +60,9 @@ const SETTINGS_PATH = "user://klondike_settings.cfg"
 ## TOUCH_TAP_MIN px of height - the compact desktop controls are
 ## too small to hit with a finger.
 const TOUCH_FONT_SCALE = 2.0
+## Menu-column buttons are one card wide, so they grow less than the
+## top bar's controls (a full TOUCH_FONT_SCALE overflows the text).
+const MENU_TOUCH_FONT_SCALE = 1.4
 const TOUCH_TAP_MIN = 120.0
 
 const CARD_SCENE = preload("res://klondike/card.tscn")
@@ -70,22 +76,20 @@ onready var foundations: Control = $VBox/BoardArea/Foundations
 onready var tableau: Control = $VBox/BoardArea/Tableau
 onready var stock_waste: Control = $VBox/BoardArea/StockWaste
 onready var top_bar: HFlowContainer = $VBox/TopBar
-onready var new_game_button: Button = $VBox/TopBar/NewGameButton
-onready var undo_button: Button = $VBox/TopBar/UndoButton
-onready var debug_button: Button = $VBox/TopBar/DebugButton
-onready var auto_check_button: Button = $VBox/TopBar/AutoCheckButton
-onready var seed_button: Button = $VBox/TopBar/SeedButton
-onready var settings_button: Button = $VBox/TopBar/SettingsButton
+onready var menu_column: VBoxContainer = $VBox/BoardArea/MenuColumn
+onready var new_game_button: Button = $VBox/BoardArea/MenuColumn/NewGameButton
+onready var undo_button: Button = $VBox/BoardArea/MenuColumn/UndoButton
+onready var auto_check_button: Button = $VBox/BoardArea/MenuColumn/AutoCheckButton
+onready var settings_button: Button = $VBox/BoardArea/MenuColumn/SettingsButton
 onready var settings_panel: ColorRect = $SettingsPanel
+onready var seed_button: Button = $SettingsPanel/Center/VBox/SeedButton
+onready var menu_back_button: Button = $SettingsPanel/Center/VBox/MenuBackButton
+onready var autoplay_button: Button = $SettingsPanel/Center/VBox/AutoplayButton
+onready var force_endgame_button: Button = $SettingsPanel/Center/VBox/ForceEndgameButton
 onready var drag_toggle: CheckButton = $SettingsPanel/Center/VBox/DragToggle
 onready var auto_reveal_toggle: CheckButton = $SettingsPanel/Center/VBox/AutoRevealToggle
 onready var card_back_option: OptionButton = $SettingsPanel/Center/VBox/CardBackOption
 onready var close_settings_button: Button = $SettingsPanel/Center/VBox/CloseButton
-onready var debug_panel: ColorRect = $DebugPanel
-onready var autoplay_button: Button = $DebugPanel/Center/VBox/AutoplayButton
-onready var force_endgame_button: Button = $DebugPanel/Center/VBox/ForceEndgameButton
-onready var close_debug_button: Button = $DebugPanel/Center/VBox/CloseButton
-onready var top_menu_button: Button = $VBox/TopBar/TopMenuButton
 onready var autoplay_timer: Timer = $AutoplayTimer
 onready var moves_label: Label = $VBox/TopBar/MovesLabel
 onready var stock_label: Label = $VBox/TopBar/StockLabel
@@ -343,6 +347,7 @@ func _apply_safe_area() -> void:
 		seed_label.margin_top = -32.0 - insets[3]
 		seed_label.margin_bottom = -10.0 - insets[3]
 	if version_label != null:
+		version_label.margin_left = 8.0 + insets[0]
 		version_label.margin_top = -26.0 - insets[3]
 		version_label.margin_bottom = -4.0 - insets[3]
 
@@ -398,13 +403,20 @@ func _apply_touch_ui() -> void:
 		return
 	_touch_ui_scaled = true
 	var ui_roots: Array = [
-		top_bar, game_over_panel, seed_panel, settings_panel, debug_panel,
+		top_bar, game_over_panel, seed_panel, settings_panel,
 	]
 	for ui_root in ui_roots:
 		if ui_root == null:
 			continue
 		for control in _collect_controls(ui_root):
 			_grow_touch_control(control)
+	# The menu column is bounded by the card row's height, so its
+	# buttons skip the forced tap minimum, and their font grows by
+	# the gentler MENU_TOUCH_FONT_SCALE - a full 2x overflows the
+	# one-column-wide buttons.
+	if menu_column != null:
+		for control in _collect_controls(menu_column):
+			_grow_touch_font(control, MENU_TOUCH_FONT_SCALE)
 
 
 ## Godot 3 has no Node.find_children; collect every descendant
@@ -420,16 +432,20 @@ func _collect_controls(root: Node) -> Array:
 
 
 func _grow_touch_control(control: Control) -> void:
-	var current_font: Font = control.get_font("font")
-	if current_font is DynamicFont and (current_font as DynamicFont).size > 0:
-		var f := DynamicFont.new()
-		f.font_data = (current_font as DynamicFont).font_data
-		f.size = int(round((current_font as DynamicFont).size * TOUCH_FONT_SCALE))
-		control.add_font_override("font", f)
+	_grow_touch_font(control)
 	if control is BaseButton or control is LineEdit:
 		control.rect_min_size.y = max(
 			control.rect_min_size.y, TOUCH_TAP_MIN
 		)
+
+
+func _grow_touch_font(control: Control, scale: float = TOUCH_FONT_SCALE) -> void:
+	var current_font: Font = control.get_font("font")
+	if current_font is DynamicFont and (current_font as DynamicFont).size > 0:
+		var f := DynamicFont.new()
+		f.font_data = (current_font as DynamicFont).font_data
+		f.size = int(round((current_font as DynamicFont).size * scale))
+		control.add_font_override("font", f)
 
 
 func _compute_layout() -> void:
@@ -458,6 +474,14 @@ func _compute_layout() -> void:
 	if stock_waste != null:
 		stock_waste.set_card_size(Vector2(card_w, card_h))
 		stock_waste.set_column_pitch(column_pitch)
+	if menu_column != null:
+		# The menu fills the empty column between the waste (index 1)
+		# and the foundations (index 3+): same margin, pitch and top
+		# gap as the card rows.
+		menu_column.rect_position = Vector2(
+			MARGIN + column_pitch * 2.0, MENU_TOP_GAP
+		)
+		menu_column.rect_size = Vector2(card_w, card_h)
 
 
 ## Push the current stock/waste state into the static StockWaste
@@ -1025,10 +1049,10 @@ func _double_click(kind: String, pile: int, _index: int) -> void:
 func _setup_ui() -> void:
 	new_game_button.connect("pressed", self, "_on_new_game")
 	undo_button.connect("pressed", self, "_on_undo")
-	debug_button.connect("pressed", self, "_on_debug_button")
 	auto_check_button.connect("pressed", self, "_on_auto_check")
-	seed_button.connect("pressed", self, "_on_seed_button")
 	settings_button.connect("pressed", self, "_on_settings_button")
+	seed_button.connect("pressed", self, "_on_seed_button")
+	menu_back_button.connect("pressed", self, "_on_menu")
 	settings_panel.connect("gui_input", self, "_on_settings_panel_input")
 	# Restore the saved option states before wiring the signals so
 	# programmatic sets can't fire the handlers (and a missing file
@@ -1045,9 +1069,6 @@ func _setup_ui() -> void:
 	close_settings_button.connect("pressed", self, "_on_close_settings")
 	autoplay_button.connect("pressed", self, "_on_autoplay_toggle")
 	force_endgame_button.connect("pressed", self, "_on_force_endgame")
-	close_debug_button.connect("pressed", self, "_on_close_debug")
-	debug_panel.connect("gui_input", self, "_on_debug_panel_input")
-	top_menu_button.connect("pressed", self, "_on_menu")
 	deal_button.connect("pressed", self, "_on_deal_seed")
 	cancel_button.connect("pressed", self, "_on_cancel_seed")
 	autoplay_timer.connect("timeout", self, "_on_autoplay_timeout")
@@ -1135,27 +1156,13 @@ func _on_settings_panel_input(event: InputEvent) -> void:
 		_on_close_settings()
 
 
-## Debug menu: the Autoplay toggle and the forced-endgame setup live
-## here instead of the top bar. Opens/closes like the settings panel.
-func _on_debug_button() -> void:
-	if debug_panel != null:
-		debug_panel.visible = true
+## The debug options (Autoplay toggle, forced endgame) live at the
+## bottom of the Settings panel rather than in a separate popup.
 
 
-func _on_close_debug() -> void:
-	if debug_panel != null:
-		debug_panel.visible = false
-
-
-func _on_debug_panel_input(event: InputEvent) -> void:
-	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index == BUTTON_LEFT:
-		_on_close_debug()
-
-
-## Debug menu "Force end game": install the core's fully revealed
-## endgame - one waste card still has to be placed on the tableau,
-## which is what the Auto check button gates on (see
+## Debug "Force end game" (Settings panel): install the core's fully
+## revealed endgame - one waste card still has to be placed on the
+## tableau, which is what the Auto check button gates on (see
 ## KlondikeCore.debug_one_move_from_auto_finish).
 func _on_force_endgame() -> void:
 	if core == null or _preview:
@@ -1163,7 +1170,7 @@ func _on_force_endgame() -> void:
 	_set_autoplay(false)
 	_reset_deal_view()
 	core.debug_one_move_from_auto_finish()
-	_on_close_debug()
+	_on_close_settings()
 
 
 func _on_auto_reveal_toggled(on: bool) -> void:
@@ -1366,8 +1373,6 @@ func _input(event: InputEvent) -> void:
 			_cancel_drag()
 		elif settings_panel != null and settings_panel.visible:
 			settings_panel.visible = false
-		elif debug_panel != null and debug_panel.visible:
-			debug_panel.visible = false
 		elif seed_panel != null and seed_panel.visible:
 			seed_panel.visible = false
 		elif game_over_panel != null and game_over_panel.visible:

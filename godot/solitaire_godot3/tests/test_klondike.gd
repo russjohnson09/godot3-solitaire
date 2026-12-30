@@ -165,11 +165,13 @@ func _run() -> void:
 	_check(core.is_won(), "autoplay wins the debug position")
 	_check(not core.autoplay_step(), "autoplay_step returns false when done")
 
-	# Auto check: the top-bar button is offered only in the fully
+	# Auto check: the menu-column button is offered only in the fully
 	# open endgame (stock and waste empty, nothing face-down) and
 	# finishes the deal by sweeping every card to the foundations.
-	var auto_button: Button = main.get_node("VBox/TopBar/AutoCheckButton")
-	_check(auto_button != null, "AutoCheckButton present in the top bar")
+	var auto_button: Button = main.get_node(
+		"VBox/BoardArea/MenuColumn/AutoCheckButton"
+	)
+	_check(auto_button != null, "AutoCheckButton present in the menu column")
 	if auto_button == null:
 		quit(1)
 		return
@@ -188,31 +190,33 @@ func _run() -> void:
 	yield(self, "idle_frame")
 	_check(not auto_button.visible, "auto check hides again once won")
 
-	# Debug menu: the top bar's Debug button opens a popup holding the
-	# moved Autoplay toggle and "Force end game", which installs the
-	# fully revealed endgame the auto check test above needs - one
-	# waste card still to place on the tableau.
-	var debug_button: Button = main.get_node("VBox/TopBar/DebugButton")
-	_check(debug_button != null, "DebugButton present in the top bar")
-	var debug_panel: Control = main.get_node("DebugPanel")
-	_check(debug_panel != null and not debug_panel.visible, "debug popup starts hidden")
-	if debug_button == null or debug_panel == null:
+	# Debug options: the menu column's Settings button opens a panel
+	# holding the moved Autoplay toggle and "Force end game", which
+	# installs the fully revealed endgame the auto check test above
+	# needs - one waste card still to place on the tableau.
+	var settings_button: Button = main.get_node(
+		"VBox/BoardArea/MenuColumn/SettingsButton"
+	)
+	_check(settings_button != null, "SettingsButton present in the menu column")
+	var settings_panel: Control = main.get_node("SettingsPanel")
+	_check(settings_panel != null and not settings_panel.visible, "settings popup starts hidden")
+	if settings_button == null or settings_panel == null:
 		quit(1)
 		return
 	_check(
-		main.get_node_or_null("VBox/TopBar/AutoplayButton") == null,
-		"autoplay no longer sits in the top bar"
+		main.get_node_or_null("VBox/BoardArea/MenuColumn/AutoplayButton") == null,
+		"autoplay does not sit in the menu column"
 	)
-	var debug_autoplay: Button = debug_panel.get_node("Center/VBox/AutoplayButton")
-	_check(debug_autoplay != null, "autoplay moved into the debug popup")
-	var endgame_button: Button = debug_panel.get_node("Center/VBox/ForceEndgameButton")
-	_check(endgame_button != null, "Force end game present in the debug popup")
-	debug_button.emit_signal("pressed")
-	_check(debug_panel.visible, "debug popup opens from the top bar")
+	var debug_autoplay: Button = settings_panel.get_node("Center/VBox/AutoplayButton")
+	_check(debug_autoplay != null, "autoplay moved into the settings popup")
+	var endgame_button: Button = settings_panel.get_node("Center/VBox/ForceEndgameButton")
+	_check(endgame_button != null, "Force end game present in the settings popup")
+	settings_button.emit_signal("pressed")
+	_check(settings_panel.visible, "settings popup opens from the menu column")
 	won_flag[0] = false
 	endgame_button.emit_signal("pressed")
 	yield(self, "idle_frame")
-	_check(not debug_panel.visible, "forcing the endgame closes the debug popup")
+	_check(not settings_panel.visible, "forcing the endgame closes the settings popup")
 	_check(not core.is_won() and not core.is_lost(), "debug endgame is playable")
 	_check(core.waste_len() == 1, "debug endgame leaves one card on the waste")
 	_check(not core.can_auto_finish(), "auto check not yet offered")
@@ -237,20 +241,23 @@ func _run() -> void:
 	# explicitly here.
 	var top_bar: Control = main.get_node("VBox/TopBar")
 	_check(top_bar is HFlowContainer, "top bar is an HFlowContainer so it wraps")
-	var new_game_btn: Button = main.get_node("VBox/TopBar/NewGameButton")
+	var new_game_btn: Button = main.get_node("VBox/BoardArea/MenuColumn/NewGameButton")
 	var moves_lbl: Label = main.get_node("VBox/TopBar/MovesLabel")
 	var deal_btn: Button = main.get_node("SeedPanel/Center/VBox/Buttons/DealButton")
 	var seed_edit: LineEdit = main.get_node("SeedPanel/Center/VBox/SeedInput")
 	var card_back_picker: OptionButton = main.get_node("SettingsPanel/Center/VBox/CardBackOption")
 	var drag_tgl: CheckButton = main.get_node("SettingsPanel/Center/VBox/DragToggle")
 	var desktop_font: DynamicFont = new_game_btn.get_font("font") as DynamicFont
-	_check(desktop_font != null and desktop_font.size == 20, "desktop top-bar buttons stay small")
+	_check(desktop_font != null and desktop_font.size == 18, "desktop menu buttons stay small")
 	main._apply_touch_ui()
 	var tap_min: float = main.TOUCH_TAP_MIN
 	var grown_font: int = int(round(20 * main.TOUCH_FONT_SCALE))
-	_check(new_game_btn.rect_min_size.y >= tap_min, "touch UI gives the button a finger-sized height")
+	# Menu-column buttons are height-bounded by the card row: their
+	# font grows but they keep their small minimum size.
+	_check(new_game_btn.rect_min_size.y < tap_min, "menu buttons keep their row-bounded height")
 	var grown_btn_font: DynamicFont = new_game_btn.get_font("font") as DynamicFont
-	_check(grown_btn_font != null and grown_btn_font.size == grown_font, "touch UI grows the button font")
+	_check(grown_btn_font != null and grown_btn_font.size == int(round(18 * main.MENU_TOUCH_FONT_SCALE)), "touch UI grows the menu button font")
+	_check(deal_btn.rect_min_size.y >= tap_min, "touch UI gives popup buttons a finger-sized height")
 	var grown_lbl_font: DynamicFont = moves_lbl.get_font("font") as DynamicFont
 	_check(grown_lbl_font != null and grown_lbl_font.size == grown_font, "touch UI grows the top-bar labels")
 	_check(deal_btn.rect_min_size.y >= tap_min, "touch UI grows the seed popup buttons")

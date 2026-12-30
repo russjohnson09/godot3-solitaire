@@ -21,3 +21,11 @@ background (`klondike/board.tscn`).
   maps in the ZIP (normal, roughness, height, fuzz) were not
   included - only the base color is needed for the 2D board.
 - **Retrieved:** 2025-12-19.
+
+## Menu button banners (`ui/menu_button*.png`)
+
+"Parchment GUI" banner buttons by **zwonky**, CC0 - cropped from
+`buttons_14.png` (the plain and emerald banner columns, three
+state rows) and upscaled 3x with LANCZOS. Emerald variants mark
+the "Auto check" finishing action.
+Source: https://opengameart.org/content/parchment-gui

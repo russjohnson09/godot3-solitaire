@@ -242,6 +242,14 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   frames. `screenshots/` is committed; the Godot-3 API notes in the
   tool's header doc apply (`get_data()` + `flip_y()`, not
   `get_image()`/`frame_post_draw`).
+- **UI changes update screenshots.** Any change that alters the
+  board's look (layout, themes, fonts, textures, watermarks) must
+  regenerate the committed baselines in the same change: run
+  `scripts/capture-screenshots.sh` (or the `update-snapshots`
+  workflow_dispatch on `visual.yml`, which captures inside the
+  pinned Docker image - the authoritative renderer) and commit the
+  diff. Never leave stale baselines: the visual-diff check on PRs
+  compares against them.
 
 ## Testing Godot projects
 
