@@ -96,7 +96,7 @@ jobs:
           # builds against the vendored gdnative_api.json and still
           # exercises compile + clippy.
           specs="rust/klondike
-godot/solitaire_godot3/rust solitaire_godot3 --no-default-features"
+            godot/solitaire_godot3/rust solitaire_godot3 --no-default-features"
 
           # Each crate dir is its own cargo workspace with its own
           # target/, so builds run in parallel without a lock. Status

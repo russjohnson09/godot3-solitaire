@@ -98,6 +98,7 @@ onready var seed_input: LineEdit = $SeedPanel/Center/VBox/SeedInput
 onready var deal_button: Button = $SeedPanel/Center/VBox/Buttons/DealButton
 onready var cancel_button: Button = $SeedPanel/Center/VBox/Buttons/CancelButton
 onready var seed_label: Label = $SeedLabel
+onready var version_label: Label = $VersionWatermark
 
 var _autoplaying := false
 ## True only while autoplay_step() runs, so its board_changed
@@ -209,6 +210,7 @@ func _ready() -> void:
 			else:
 				bind_core(own_core)
 				own_core.new_game(0)
+	_apply_version_watermark()
 	refresh()
 
 
@@ -339,6 +341,9 @@ func _apply_safe_area() -> void:
 		# Keep the watermark above the bottom gesture area too.
 		seed_label.margin_top = -32.0 - insets[3]
 		seed_label.margin_bottom = -10.0 - insets[3]
+	if version_label != null:
+		version_label.margin_top = -26.0 - insets[3]
+		version_label.margin_bottom = -4.0 - insets[3]
 
 
 ## Safe-area margins in canvas units, derived from the display's
@@ -1302,6 +1307,28 @@ func _update_seed_label() -> void:
 	seed_label.visible = s >= 0
 	if s >= 0:
 		seed_label.text = "Seed: %d" % s
+
+
+## Small watermark in the bottom-left corner: app version plus the
+## release date. version.txt is the single source of truth (the
+## release workflow derives the git tag and Android version/name
+## from it); release_date.txt stays "dev" in the repo and is stamped
+## with the release date during the release export.
+func _apply_version_watermark() -> void:
+	if version_label == null:
+		return
+	var version: String = _read_version_stamp("res://version.txt", "?")
+	var release_date: String = _read_version_stamp("res://release_date.txt", "")
+	version_label.text = "v%s %s" % [version, release_date]
+
+
+func _read_version_stamp(path: String, fallback: String) -> String:
+	var file: File = File.new()
+	if file.open(path, File.READ) != OK:
+		return fallback
+	var text: String = file.get_as_text().strip_edges()
+	file.close()
+	return text if text != "" else fallback
 
 
 func _on_game_over(won: bool) -> void:

@@ -212,6 +212,17 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   headless scripts. PRs also run `.github/workflows/build.yml`:
   these tests under xvfb plus a real export of every preset
   (artifacts uploaded as `exports`).
+- **Versioning + releases**: `version.txt` is the single version
+  source of truth - the release workflow derives the git tag
+  (`v<version>`), syncs the Android `version/name` from it, and
+  board.gd reads it for the bottom-left watermark.
+  `release_date.txt` stays `dev` in the repo; the release export
+  stamps it with the release date. Cutting a release = bump
+  `version.txt` in the PR; `release.yml` on merge to main exports
+  all presets and publishes a tagged GitHub release with them
+  (it fails loudly if the tag already exists). The actual export
+  job lives in reusable `export-all.yml`, shared by `build.yml`
+  (PRs) and `release.yml` (main).
 - **Screenshots**: `tools/capture_klondike_screenshots.tscn` renders
   the board to `screenshots/klondike/*.png` (fresh deal, in-progress,
   win overlay - fixed `KLONDIKE_SCREENSHOT_SEED`, default 1). It needs
@@ -321,5 +332,5 @@ additional marker.
 Long-running or streamed command output (CI watches like
 `gh run watch`, builds, test suites) should be redirected to a file
 under `logs/` at the repo root so the user can tail it in their
-editor while it runs. `logs/` is gitignored — it exists for
+editor while it runs. `logs/` is gitignored - it exists for
 visibility only; never commit its contents.

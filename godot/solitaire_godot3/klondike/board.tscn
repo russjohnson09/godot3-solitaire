@@ -273,3 +273,15 @@ text = "Close"
 
 [node name="AutoplayTimer" type="Timer" parent="."]
 wait_time = 0.4
+
+[node name="VersionWatermark" type="Label" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = 8.0
+margin_top = -26.0
+margin_right = -8.0
+margin_bottom = -4.0
+custom_colors/font_color = Color(1, 1, 1, 0.3)
+custom_fonts/font = ExtResource( 10 )
+mouse_filter = 2
