@@ -11,6 +11,14 @@ on:
 permissions:
   contents: read
 
+env:
+  # setup-rust-toolchain sets CARGO_BUILD_WARNINGS=deny, which also
+  # uncaps warnings in the vendored gdnative path-deps (upstream
+  # static-mut warnings on newer rustc) and kills the build before
+  # clippy runs. Lint gating lives in the explicit `-- -D warnings`
+  # clippy args below, which apply to our crates.
+  CARGO_BUILD_WARNINGS: "warn"
+
 jobs:
   changes:
     name: Detect relevant changes
