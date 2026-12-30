@@ -209,7 +209,9 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   under xvfb).
 - **Verification**: `./test.sh` runs the `tests/test_klondike*.gd`,
   `tests/test_main_launcher.gd` and `tests/test_sound_players.gd`
-  headless scripts.
+  headless scripts. PRs also run `.github/workflows/build.yml`:
+  these tests under xvfb plus a real export of every preset
+  (artifacts uploaded as `exports`).
 - **Screenshots**: `tools/capture_klondike_screenshots.tscn` renders
   the board to `screenshots/klondike/*.png` (fresh deal, in-progress,
   win overlay - fixed `KLONDIKE_SCREENSHOT_SEED`, default 1). It needs
