@@ -234,34 +234,34 @@ jobs:
           echo "=== host x86_64 lib -> bin/ ==="
           (cd rust && cargo build --no-default-features)
           cp rust/target/debug/libsolitaire_godot3.so bin/
-          godot --path . --export "Linux x86_64" dist/klondike-linux-x86_64
+          xvfb-run -a godot --no-window --path . --export "Linux x86_64" dist/klondike-linux-x86_64
 
           echo "=== windows dll -> bin/ ==="
           (cd rust && cargo build --no-default-features \
             --target x86_64-pc-windows-gnu)
           cp rust/target/x86_64-pc-windows-gnu/debug/solitaire_godot3.dll bin/
-          godot --path . --export "Windows Desktop" dist/klondike-windows.exe
+          xvfb-run -a godot --no-window --path . --export "Windows Desktop" dist/klondike-windows.exe
 
           echo "=== android .so x2 -> bin/android/<abi>/ ==="
           NO_DEFAULT_FEATURES=1 bash ./build.sh --android
           if [ "${{ steps.signing.outputs.release }}" = "true" ]; then
-            godot --path . --export "Android" dist/klondike.apk
+            xvfb-run -a godot --no-window --path . --export "Android" dist/klondike.apk
           else
-            godot --path . --export-debug "Android" dist/klondike.apk
+            xvfb-run -a godot --no-window --path . --export-debug "Android" dist/klondike.apk
           fi
 
           echo "=== arm64 .so overwrites bin/ for the Pi arm64 preset ==="
           (cd rust && cargo build --no-default-features \
             --target aarch64-unknown-linux-gnu)
           cp rust/target/aarch64-unknown-linux-gnu/debug/libsolitaire_godot3.so bin/
-          godot --path . --export "Raspberry Pi (arm64)" dist/klondike-arm64
+          xvfb-run -a godot --no-window --path . --export "Raspberry Pi (arm64)" dist/klondike-arm64
 
           echo "=== armv7 .so -> bin/arm32/ ==="
           (cd rust && cargo build --no-default-features \
             --target armv7-unknown-linux-gnueabihf)
           mkdir -p bin/arm32
           cp rust/target/armv7-unknown-linux-gnueabihf/debug/libsolitaire_godot3.so bin/arm32/
-          godot --path . --export "Raspberry Pi (arm32)" dist/klondike-arm32
+          xvfb-run -a godot --no-window --path . --export "Raspberry Pi (arm32)" dist/klondike-arm32
 
       - name: Upload exported artifacts
         uses: actions/upload-artifact@v4
