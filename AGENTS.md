@@ -244,11 +244,12 @@ adding or replacing assets.
 
 ## Branching
 
-`main` is the default branch and must not be committed to directly
-unless explicitly told to. If the working tree is on `main`, check out
-a new branch before committing; if it is already on another branch,
-commit to that branch rather than creating a new one. Commit and push
-often — just never directly on `main`.
+`main` is the default branch and must not be committed or pushed to
+directly — all work goes through feature branches and PRs. If the
+working tree is on `main`, check out a new branch before committing;
+if it is already on a feature branch, keep using it rather than
+creating a new one. Commit and push often — just never directly on
+`main`.
 
 ## Commits
 
