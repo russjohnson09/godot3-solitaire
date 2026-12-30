@@ -1,5 +1,4 @@
-//! Random solitaire fun facts for the ggez front-end to show at
-//! startup. The facts themselves are plain strings and the pick is
+//! Random solitaire fun facts for the front-end to show at startup. The facts themselves are plain strings and the pick is
 //! seeded (via the same `SmallRng` as the shuffle), so this stays
 //! display-independent like the rest of the core crate and is easy
 //! to test deterministically.

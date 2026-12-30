@@ -5,8 +5,9 @@
 //! piles, the stock/waste pair, draw-1/draw-3 dealing, stock passes,
 //! optional foundation retreat, move validation, undo history, and
 //! win/loss detection. It has no rendering or windowing dependencies so
-//! the same logic can be driven by the ggez app in `../app`, another
-//! front-end, or tests.
+//! the same logic can be driven by the Godot 3 front-end
+//! (`KlondikeCore` in `godot/solitaire_godot3`), another front-end, or
+//! tests.
 //!
 //! Rules summary (see the docs file for variations and scoring):
 //! - Foundations build Ace → King in suit, one pile per suit.
