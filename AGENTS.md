@@ -29,9 +29,13 @@ below.
   bindgen opaque-struct workaround, `native_call_cb` allowlist). The
   GDNative crate must patch to these, not to crates.io.
   `rust/tools/` is a Rust project for repo tooling - binaries under
-  `src/bin/` (e.g. `create-release-keystore`). Repo scripts default to
-  Rust: implement new tooling here, and let `scripts/*.sh` be nothing
-  more than thin wrappers that `cargo run` the tool.
+  `src/bin/` (e.g. `create-release-keystore`). Non-trivial tooling
+  defaults to Rust (no Python - the point of the rule is to keep
+  larger scripts out of it): implement it here, and let
+  `scripts/*.sh` be nothing more than thin wrappers that `cargo run`
+  the tool. Genuinely simple scripts (env setup, a preset map, an
+  exec) may be plain shell in `scripts/` - if one grows logic worth
+  a test, move it to `rust/tools/`.
 - **`godot/`** - Godot 3.6 (GLES2) projects. `solitaire_godot3` is the
   Klondike project: scenes under `klondike/`, shared assets under
   `assets/`, and its GDNative crate under `godot/solitaire_godot3/rust/`.
@@ -196,10 +200,10 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   the top level. There is no game-select menu - Klondike is the
   only game, and Android is the primary deploy target (see
   `docs/technical/deploy_targets/`).
-- **Screen-size previews**: `KLONDIKE_WINDOW` (`gamehat` = 480x320,
-  `phone`, `phone-tall`, or `WxH`) sizes the window from `main.gd`;
-  `KLONDIKE_TOUCH_UI=1` forces the touch layout and
-  `KLONDIKE_SAFE_INSETS=l,t,r,b` fakes notch insets (board.gd).
+- **Screen-size previews**: `scripts/run-at-size.sh <gamehat|phone|
+  phone-tall|WxH> [--touch] [--insets l,t,r,b]` launches the game at
+  a preset size - it sets `KLONDIKE_WINDOW` (read in `main.gd`),
+  `KLONDIKE_TOUCH_UI` and `KLONDIKE_SAFE_INSETS` (board.gd).
 - **Fonts**: Godot 3 has no `font_size` theme item - sizes live in
   `DynamicFont` resources under `fonts/` (`lato_regular_*`,
   `lato_bold_*`, `imfell_*` per size), referenced by the theme and

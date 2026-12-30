@@ -38,12 +38,13 @@ The GAME HAT's panel is 480x320. To preview the board at that size on
 a desktop without touching project settings:
 
 ```bash
-KLONDIKE_WINDOW=gamehat godot --path godot/solitaire_godot3
+./scripts/run-at-size.sh gamehat
 ```
 
-`KLONDIKE_WINDOW` also takes a literal `WxH` or the `phone`/`phone-tall`
-presets (see `main.gd`); combine with `KLONDIKE_TOUCH_UI=1` to force
-the touch layout.
+The script sets `KLONDIKE_WINDOW` and execs Godot (GODOT3 env var for
+the binary, same convention as test.sh); it also takes a literal `WxH`
+or the `phone`/`phone-tall` presets (see `main.gd`), and `--touch` to
+force the touch layout.
 
 ## Why the project shape is light
 

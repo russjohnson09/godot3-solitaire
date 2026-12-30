@@ -143,15 +143,14 @@ with `apksigner verify --print-certs` - should print
 
 ## Screen-size preview (desktop)
 
-Preview the phone layout without a device; `KLONDIKE_WINDOW` sizes
-the window (`main.gd`), `KLONDIKE_TOUCH_UI=1` forces the touch
-layout, and `KLONDIKE_SAFE_INSETS=l,t,r,b` fakes notch/gesture-bar
-insets in canvas units:
+Preview the phone layout without a device: `scripts/run-at-size.sh`
+sizes the window via `KLONDIKE_WINDOW` (`main.gd`), `--touch` forces
+the touch layout (`KLONDIKE_TOUCH_UI=1`), and `--insets l,t,r,b`
+fakes notch/gesture-bar insets in canvas units
+(`KLONDIKE_SAFE_INSETS`):
 
 ```bash
-KLONDIKE_WINDOW=phone KLONDIKE_TOUCH_UI=1 \
-  KLONDIKE_SAFE_INSETS=0,0,0,32 \
-  godot --path godot/solitaire_godot3
+./scripts/run-at-size.sh phone --touch --insets 0,0,0,32
 ```
 
 Presets: `gamehat` (480x320, the Pi 3B GAME HAT panel), `phone`
