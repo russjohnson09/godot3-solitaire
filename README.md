@@ -1,4 +1,4 @@
-# godot-solitaire
+# godot3-solitaire
 
 Offline solitaire games split out of `godot-tetris` — currently
 Klondike Solitaire only. No online features.
@@ -14,7 +14,10 @@ Klondike Solitaire only. No online features.
   Klondike scenes under `klondike/`, shared card/audio/font assets, and
   the `solitaire_godot3` GDNative crate under `rust/` that registers
   `KlondikeCore`.
-- **`docs/`** — rules and design notes.
+- **`docs/`** — rules and design notes: `KLONDIKE_SOLITAIRE_RULES.MD`,
+  `SOLITAIRE.MD` (variant status), `game_docs/` (GDD + tech doc pairs),
+  `technical/` (quality, clippy, audio, Pi deploy targets),
+  `RUST_STYLE_GUIDE.MD`, `assets/used/` (asset provenance).
 
 ## Build and test
 

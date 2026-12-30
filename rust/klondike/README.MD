@@ -21,11 +21,13 @@ rust/klondike/
 │   ├── src/shuffle.rs    ordered deck + seeded SplitMix64 shuffle
 │   ├── src/game.rs       KlondikeGame, GameConfig, Source, move rules, undo
 │   ├── src/ai.rs         Autoplay — simple greedy autoplay AI (see below)
+│   ├── src/solver.rs     solver API: deterministic result for a deal
 │   ├── src/seeds.rs      rate_seed/SeedRating — score deals by autoplay result (see below)
 │   ├── src/bin/find_easy_seeds.rs  CLI that scans a seed range for easy deals
 │   ├── src/fun_facts.rs  FUN_FACTS + seeded random_fun_fact pick for the startup fact
-│   ├── tests/game_tests.rs   23 integration tests over hand-built positions
-│   ├── tests/autoplay_tests.rs  11 tests: wins, reveals, cycle detection, determinism
+│   ├── tests/game_tests.rs   29 integration tests over hand-built positions
+│   ├── tests/autoplay_tests.rs  14 tests: wins, reveals, cycle detection, determinism
+│   ├── tests/solver_tests.rs  4 tests: solver results on dealt/canned positions
 │   ├── tests/seed_rating_tests.rs  2 tests: rating score invariant, known-winnable seed
 │   └── tests/fun_fact_tests.rs  3 tests: fact list hygiene, seeded-pick determinism/variety
 └── update_cards/     klondike_update_cards — CLI that refreshes godot/solitaire_godot3/assets/cards/ (binary: klondike_update_cards)

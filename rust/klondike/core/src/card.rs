@@ -91,8 +91,8 @@ impl Card {
         format!("{}{}", self.rank_label(), self.suit.letter())
     }
 
-    /// File name of this card's SVG in `godot/solitaire_godot3/assets/cards/` in the
-    /// board_games Godot project, following the
+    /// File name of this card's SVG in `godot/solitaire_godot3/assets/cards/`,
+    /// following the
     /// `{Rank}_of_{Suit}.svg` pattern documented in
     /// `docs/ASSETS_USED.MD` (e.g. `Ace_of_Spades.svg`, `10_of_Hearts.svg`).
     /// Front-ends use it to load card art and the asset updater

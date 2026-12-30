@@ -5,8 +5,8 @@ extends Node
 ## instances the real klondike scene (res://klondike/board.tscn),
 ## drives its KlondikeCore node through a deterministic seeded
 ## sequence, waits for layout + rendering to settle, and saves the
-## root viewport as PNGs. Run it via the godot-tests.yml workflow
-## step (or locally) -- do not open it as the game:
+## root viewport as PNGs. Run it locally -- do not open it as
+## the game:
 ##
 ##   xvfb-run -a -s "-screen 0 1480x1000x24" godot \
 ##       --rendering-driver opengl3 --audio-driver Dummy \
@@ -25,10 +25,9 @@ extends Node
 ##
 ## Needs a real renderer: under --headless the dummy driver returns
 ## empty viewport images, so captures must run under Xvfb (or a real
-## display) with opengl3 -- the same reason
-## tools/capture-mobile-screenshots.sh wraps godot in xvfb-run.
+## display) with opengl3.
 ##
-## Configuration via environment variables (set by the workflow),
+## Configuration via environment variables,
 ## or equivalently user args after "--" on the godot command line:
 ##   KLONDIKE_SCREENSHOT_SIZE=1280x800   window/viewport size in
 ##                                     pixels (default: the
@@ -87,8 +86,8 @@ func _resolve_output_dirs() -> void:
 
 
 func _parse_user_args() -> void:
-	# Primary mechanism: env vars (mirroring the checkers
-	# CHECKERS_SCREENSHOT_* pattern). User args after "--" are
+	# Primary mechanism: KLONDIKE_SCREENSHOT_* env vars.
+	# User args after "--" are
 	# also accepted below, but depending on argument placement
 	# Godot may not deliver them at all when a scene is given
 	# positionally, so do not rely on them alone.
@@ -178,8 +177,7 @@ func _run() -> void:
 
 
 ## Let layout settle and a rendered frame be available to read
-## back (same reason the ggez captures encode on the next frame:
-## reading the viewport in the frame a change was made in can
+## back (reading the viewport in the frame a change was made in can
 ## return the previous frame). Godot 3 note: VisualServer's
 ## frame_post_draw signal does not reliably fire under a scripted
 ## run, so plain idle frames are the settle mechanism here.

@@ -10,7 +10,12 @@ below.
 
 ## Repository structure
 
-- **`docs/`** – design documents and reference pages (rules docs).
+- **`docs/`** – design documents and reference pages:
+  `KLONDIKE_SOLITAIRE_RULES.MD` (game rules), `SOLITAIRE.MD` (family
+  status), `RUST_STYLE_GUIDE.MD`, `game_docs/` (GDD + tech doc pairs
+  and drawio mockups — see `game_docs/AGENTS.MD`), `technical/`
+  (quality, clippy.toml, audio format rationale, Pi deploy targets),
+  `assets/used/` (asset provenance).
 - **`rust/`** – Rust workspaces. Every project is its own workspace
   rooted at `rust/<game_name>/Cargo.toml`:
   ```
@@ -52,7 +57,12 @@ attributes that matter (maintainability, testability, determinism,
 debuggability, etc.) and write checkable acceptance criteria for them.
 Put rules/logic in the display-independent `core/` crates, keep logic
 deterministic (seeded RNG, no wall-clock/global state), and attach a
-test or explicit manual check to each criterion.
+test or explicit manual check to each criterion. See
+`docs/technical/quality/QUALITY_ATTRIBUTES.MD` for guidance based on the
+arc42 quality model (quality characteristics, requirements format, and
+solution approaches), and
+`docs/technical/quality/AI_GENERATED_CODE.MD` for how these qualities
+apply to AI-generated code.
 
 ## Common workflow steps
 

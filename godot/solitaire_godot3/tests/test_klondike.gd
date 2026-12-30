@@ -4,7 +4,7 @@ extends SceneTree
 ## a draw/pick/undo cycle plus a foundation-retreat move, and checks
 ## the board queries the GDScript
 ## board relies on. Run:
-##   godot --headless --path godot/board_games -s res://tests/test_klondike.gd
+##   godot --headless --path godot/solitaire_godot3 -s res://tests/test_klondike.gd
 
 var failures := 0
 

@@ -10,15 +10,11 @@ Klondike is the classic "Solitaire" card game. The goal is to move all cards to 
 
 ### Tableau (7 columns)
 
-- **Column 0:** 1 face-up card, 6 face-down underneath
-- **Column 1:** 1 face-up + 1 face-down, 5 face-down underneath
-- **Column 2:** 1 face-up + 2 face-down, 4 face-down underneath
-- **Column 3:** 1 face-up + 3 face-down, 3 face-down underneath
-- **Column 4:** 1 face-up + 4 face-down, 2 face-down underneath
-- **Column 5:** 1 face-up + 5 face-down, 1 face-down underneath
-- **Column 6:** 1 face-up + 6 face-down, 0 face-down underneath
-
-Only the top card of each tableau column is face-up.
+The 52-card deck is shuffled and dealt pile by pile: column *n*
+receives *n + 1* cards, so the leftmost column has one card and the
+rightmost has seven (28 tableau cards total, leaving 24 in the stock).
+Within each column all dealt cards are face-down except the top card,
+which is face-up; deeper cards flip over as they are exposed.
 
 ### Foundations (4 piles)
 
@@ -58,7 +54,7 @@ Only the top card of each tableau column is face-up.
 
 ### From Foundation to Tableau
 
-- A foundation's top card may move back onto the tableau ("foundation retreat"), subject to the usual tableau placement rules. This is a per-front-end option — `GameConfig::allow_foundation_retreat` — off in the core's default config but enabled by the Godot 3 board (`board_games_godot3`'s klondike module).
+- A foundation's top card may move back onto the tableau ("foundation retreat"), subject to the usual tableau placement rules. This is a per-front-end option — `GameConfig::allow_foundation_retreat` — off in the core's default config but enabled by the Godot 3 board (`solitaire_godot3`'s klondike module).
 
 ## 4. Win Condition
 
@@ -67,11 +63,10 @@ Only the top card of each tableau column is face-up.
 ## 5. How This Repository Implements It
 
 - `klondike_core` crate holds all rules: `KlondikeGame`, `GameConfig`, `Source`, move rules, and undo (`KlondikeGame::undo`).
-- `klondike_app` (ggez front-end) translates clicks/keypresses into core API calls: select a card, drag to destination, deal from stock.
-- Keys: `space` or `d` deals from the stock, `u` undoes the last move, `r` deals a new game, `q` or `Esc` quits.
-- AI: a simple greedy autoplay AI lives in `klondike_core/src/ai.rs`.
+- The Godot 3 front-end (`godot/solitaire_godot3`, `klondike/board.tscn`) translates clicks into core API calls through the `KlondikeCore` GDNative node: click a card to pick it up, click a destination pile to drop it, click the stock to draw. Toolbar buttons provide new game, undo, seed entry, and settings.
+- AI: a simple greedy autoplay AI lives in `klondike_core/src/ai.rs`, and `src/solver.rs` + `src/seeds.rs` rate deals by autoplay result (`src/bin/find_easy_seeds.rs` scans a seed range for easy deals — see `EASY_SEEDS.MD`).
 - Shuffle: `SplitMix64` seeded shuffle for new games.
-- 23 integration tests over hand-built positions (`tests/game_tests.rs`) plus 11 autoplay tests and 3 fun-fact tests.
+- 29 integration tests over hand-built positions (`tests/game_tests.rs`), 14 autoplay tests, 4 solver tests, 2 seed-rating tests, and 3 fun-fact tests.
 
 ## 6. Sources
 
@@ -80,10 +75,10 @@ Only the top card of each tableau column is face-up.
 
 ## 7. Refreshing Card Assets
 
-To update the card SVGs (which live in `godot/board_games_godot3/assets/cards/`):
+To update the card SVGs (which live in `godot/solitaire_godot3/assets/cards/`):
 
 ```bash
 cargo run --manifest-path rust/klondike/Cargo.toml -p klondike_update_cards
 ```
 
-This binary parses `docs/ASSETS_USED.MD`, downloads one SVG every 5 seconds (honoring HTTP 429 Retry-After), and writes the files.
+This binary parses `rust/klondike/docs/ASSETS_USED.MD`, downloads one SVG every 5 seconds (honoring HTTP 429 Retry-After), and writes the files.

@@ -11,7 +11,7 @@
 //! (`godot/solitaire_godot3/klondike/`), so restyling never touches
 //! Rust.
 //!
-//! Interaction model (mirrors the ggez app): click a card to pick it
+//! Interaction model: click a card to pick it
 //! up (only movable cards select — a valid descending alternating
 //! tableau run, the waste top, or a foundation top when retreat is
 //! enabled), then click a destination pile or foundation to drop it.

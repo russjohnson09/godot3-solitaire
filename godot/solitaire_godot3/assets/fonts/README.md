@@ -1,6 +1,6 @@
 # Fonts
 
-UI fonts for the board_games project. All are licensed under the
+UI fonts for the solitaire project. All are licensed under the
 **SIL Open Font License 1.1** (`OFL.txt` in this folder) — free for
 commercial and personal use, embedding allowed, no attribution
 required.

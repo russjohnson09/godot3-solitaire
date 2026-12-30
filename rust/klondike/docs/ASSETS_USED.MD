@@ -1,7 +1,7 @@
 # Assets Used
 
 The following free-to-use SVG card images have been added to the Klondike project
-under `godot/board_games_godot3/assets/cards/`. All are dedicated to the public domain
+under `godot/solitaire_godot3/assets/cards/`. All are dedicated to the public domain
 (CC0) and can be used without attribution.
 
 ## Individual Card SVGs
@@ -64,10 +64,9 @@ under `godot/board_games_godot3/assets/cards/`. All are dedicated to the public 
 ## Alternative Card Backs
 
 The following card back SVGs from Wikimedia Commons' OpenClipart collection
-are also CC0 / public domain. The game currently draws card backs
-programmatically (blue fill with an inner frame in `app/src/render.rs:
-draw_card_back`); these files are provided as drop-in alternatives that
-could be rendered via `resvg`/`usvg` in the same way as the card fronts.
+are also CC0 / public domain. The Godot board loads them as the face-down
+card texture — `Back01.svg` by default, chosen by the board's Settings
+"Card back" option (see `klondike/card.gd`).
 
 | File | Source | License |
 |------|--------|---------|
@@ -80,13 +79,13 @@ could be rendered via `resvg`/`usvg` in the same way as the card fronts.
 | `Back07.svg` | <https://upload.wikimedia.org/wikipedia/commons/8/89/Back07.svg> | CC0 |
 | `Back08.svg` | <https://upload.wikimedia.org/wikipedia/commons/8/8e/Back08.svg> | CC0 |
 
-These files live in `godot/board_games_godot3/assets/cards/` inside the board_games_godot3 Godot 3 project (`res://assets/cards/`), and are shared by all Rust and Godot projects that render playing cards.
+These files live in `godot/solitaire_godot3/assets/cards/` inside the solitaire_godot3 Godot 3 project (`res://assets/cards/`).
 
 Additional OpenClipart card backs (Back09.svg–Back10.svg) are available in
 the same Wikimedia Commons category
 (<https://commons.wikimedia.org/wiki/Category:OpenClipart_playing_card_backs>)
 but have not been downloaded yet — add their rows here and the SVGs to
-`godot/board_games_godot3/assets/cards/` to complete the set.
+`godot/solitaire_godot3/assets/cards/` to complete the set.
 
 ## Alternative Card Front Deck
 
@@ -113,8 +112,7 @@ Example URLs:
 | `KD.svg` (King of Diamonds) | <https://raw.githubusercontent.com/notpeter/Vector-Playing-Cards/master/cards-svg/KD.svg> |
 
 To switch to this deck, rename the files to the `{Rank}_of_{Suit}.svg`
-pattern used by the game (see `Card::svg_filename` in `core/src/card.rs`)
-or update the loader paths in `app/src/render.rs`.
+pattern used by the game (see `Card::svg_filename` in `core/src/card.rs`).
 
 ## Notes
 
@@ -122,10 +120,11 @@ or update the loader paths in `app/src/render.rs`.
   (no attribution required).
 - File names follow the pattern `{Rank}_of_{Suit}.svg` (e.g. `Ace_of_Spades.svg`,
   `10_of_Hearts.svg`), matching `Card::svg_filename` in `core/src/card.rs`.
-- The `klondike_app` renders cards from these SVGs via `resvg`/`usvg`
-  (`app/src/render.rs: get_or_load_card_image`).
+- The `solitaire_godot3` Godot project renders cards from these SVGs
+  (imported at `svg/scale=0.5` — see
+  `docs/technical/deploy_targets/raspberry_pi/GPU_USE.MD`).
 - To refresh these files, run the `klondike_update_cards` binary
-  (`cargo run --manifest-path rust/Cargo.toml -p klondike_update_cards`
+  (`cargo run --manifest-path rust/klondike/Cargo.toml -p klondike_update_cards`
   from the repository root): it parses this table, downloads at most one
   card every 5 seconds by default, and honours HTTP 429 `Retry-After`
   responses with backoff and retries. See "Updating the card SVGs" in
