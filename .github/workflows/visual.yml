@@ -160,8 +160,8 @@ jobs:
           fi
           docker run --rm -v "$PWD:/work" \
             -v "$RUNNER_TEMP/baseline:/baseline:ro" \
-            --entrypoint godot "$VISUAL_IMAGE" \
-            --path /work/godot/solitaire_godot3 \
+            --entrypoint xvfb-run "$VISUAL_IMAGE" \
+            -a godot --path /work/godot/solitaire_godot3 \
             -s res://tools/image_diff.gd --audio-driver Dummy -- \
             /baseline/godot/solitaire_godot3/screenshots \
             /work/godot/solitaire_godot3/screenshots
