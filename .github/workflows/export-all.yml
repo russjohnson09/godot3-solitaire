@@ -177,7 +177,7 @@ jobs:
         run: |
           set -euo pipefail
           cd godot/solitaire_godot3
-          mkdir -p dist
+          mkdir -p dist bin
 
           echo "=== host x86_64 lib -> bin/ ==="
           (cd rust && cargo build --no-default-features)
