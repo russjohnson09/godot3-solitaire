@@ -37,9 +37,13 @@ jobs:
           # Tags are the single source of truth (version.txt is
           # generated at export, not committed). Latest remote v*
           # tag wins; bump its patch. No tags yet -> start at 1.0.0.
+          # ls-remote patterns match only the ref's tail component -
+          # 'v*' matches refs/tags/v1.0.0; 'refs/tags/v*' matches
+          # nothing.
           version="$(
-            git ls-remote --tags origin 'refs/tags/v*' \
-              | sed 's|.*/refs/tags/v||' \
+            git ls-remote --tags origin 'v*' \
+              | awk '{print $2}' \
+              | sed 's|refs/tags/v||' \
               | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
               | sort -V | tail -1 || true
           )"
