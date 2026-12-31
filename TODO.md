@@ -17,6 +17,31 @@ Format for new items (see AGENTS.md "TODO items"):
   commit that completes it.
 -->
 
+## More card backs (Win95/98 wallpaper style)
+
+> Prompt: "new todo item which you can work on now. More card
+> backs are needed. See if you can find some similar to the
+> windows 95 98 options of fish, and other wallpaper like artwark"
+
+Add more card-back options to the Settings picker
+(`CARD_BACK_FILES` in `klondike/board.gd`,
+`assets/cards/BackNN.svg` + committed `.svg.import` sidecars).
+Upstream OpenClipart has Back09-Back10 undownloaded; beyond that,
+find CC0 wallpaper-style art in the Windows 95/98 Solitaire spirit
+(the fish, the forest, the beach) - provenance must be recorded in
+`rust/klondike/docs/ASSETS_USED.MD` per repo rules.
+
+## Win animation: bouncing cards
+
+> Prompt: "another todo item completing the game should give you a
+> bouncing cards animation similar to windows solitaire."
+
+On game win, play the classic cascading/bouncing-cards animation
+(cards spilling off the foundations with gravity + edge bounces)
+before showing the game-over panel. Needs a wall-clock animation
+path - the board is currently fully static, so this is the first
+frame-driven code; keep it out of the deterministic core.
+
 ## Refactor prep: testing before restructuring
 
 > Prompt: "there is going to probably be some major code
