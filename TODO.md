@@ -28,6 +28,16 @@ before showing the game-over panel. Needs a wall-clock animation
 path - the board is currently fully static, so this is the first
 frame-driven code; keep it out of the deterministic core.
 
+Reference + algorithm (reverse-engineered re-implementation, with a
+live demo): <https://zeke.sikelianos.com/solitaire/> - one card at a
+time leaves a foundation pile, constant horizontal velocity (random
+left/right) + upward launch, gravity per frame, floor bounce at
+~0.85 restitution. The signature trails come from never clearing
+the framebuffer - each card paints over the previous positions, so
+the cascade builds itself. In Godot 3 that means drawing onto a
+persistent ImageTexture/Viewport without clearing, not tweening
+live card nodes.
+
 ## Refactor prep: testing before restructuring
 
 > Prompt: "there is going to probably be some major code
