@@ -51,6 +51,7 @@ const MENU_TOP_GAP = 10.0
 const CARD_BACKS = [
 	"Back01.svg", "Back02.svg", "Back03.svg", "Back04.svg",
 	"Back05.svg", "Back06.svg", "Back07.svg", "Back08.svg",
+	"Back09.svg", "Back10.svg", "Back11.svg", "Back12.svg",
 ]
 ## Preview thumbnail size in the card-back popup grid - the card
 ## aspect (2.5:3.5) at a comfortable pick size.

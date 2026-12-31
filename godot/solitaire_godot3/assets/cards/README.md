@@ -6,8 +6,10 @@ this repo - the Godot project loads the files directly as
 usual `.import` sidecars).
 
 - 52 card faces named `{Rank}_of_{Suit}.svg` (e.g. `Ace_of_Spades.svg`,
-  `10_of_Hearts.svg`) plus `Back01.svg`-`Back08.svg` card backs
-  (Back09-Back10 exist upstream but aren't downloaded yet).
+  `10_of_Hearts.svg`) plus `Back01.svg`-`Back12.svg` card backs.
+  Back09/Back10 are more OpenClipart suit-outline backs; Back11/Back12
+  are generated locally by `scripts/generate-card-backs.py` (Kenney
+  Fish Pack sprites vendored under `back_src/` + procedural art).
 - All files are public domain (CC0); provenance and source URLs are
   documented in `rust/klondike/docs/ASSETS_USED.MD`.
 - Refresh them with `cargo run --manifest-path rust/klondike/Cargo.toml
