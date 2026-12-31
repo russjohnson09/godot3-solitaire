@@ -158,13 +158,15 @@ jobs:
             echo "::error::screenshot baselines added or deleted - commit regenerated baselines"
             exit 1
           fi
+          # xvfb-run can't be the container entrypoint: as PID 1 it
+          # can't reap Xvfb and hangs, so wrap it in sh -c.
           docker run --rm -v "$PWD:/work" \
             -v "$RUNNER_TEMP/baseline:/baseline:ro" \
-            --entrypoint xvfb-run "$VISUAL_IMAGE" \
-            -a godot --path /work/godot/solitaire_godot3 \
-            -s res://tools/image_diff.gd --audio-driver Dummy -- \
-            /baseline/godot/solitaire_godot3/screenshots \
-            /work/godot/solitaire_godot3/screenshots
+            --entrypoint sh "$VISUAL_IMAGE" \
+            -c 'xvfb-run -a godot --path /work/godot/solitaire_godot3 \
+              -s res://tools/image_diff.gd --audio-driver Dummy -- \
+              /baseline/godot/solitaire_godot3/screenshots \
+              /work/godot/solitaire_godot3/screenshots'
 
       - name: Commit regenerated baselines
         if: inputs.update-snapshots
