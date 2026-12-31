@@ -46,6 +46,11 @@ jobs:
             libc6-dev-arm64-cross libc6-dev-armhf-cross
 
       - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          # sccache handles the caching; the action's own cache step
+          # runs `cargo fetch` at the repo root and fails with no
+          # root Cargo.toml.
+          cache: false
 
       - uses: mozilla-actions/sccache-action@v0.0.11
 
@@ -172,7 +177,7 @@ jobs:
         run: |
           set -euo pipefail
           cd godot/solitaire_godot3
-          mkdir -p dist
+          mkdir -p dist bin
 
           echo "=== host x86_64 lib -> bin/ ==="
           (cd rust && cargo build --no-default-features)

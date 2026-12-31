@@ -70,17 +70,26 @@ accident. See `GHCR_VISUAL_IMAGE.MD` for the image-publish flow.
 ### llvmpipe edge-pixel drift
 
 Even inside the pinned image, captures are not perfectly
-reproducible unless `LP_NUM_THREADS=1` is set
-(`capture-screenshots.sh` exports it). llvmpipe parallelizes
-rasterization across threads by binning screen tiles; with multiple
-threads a handful of edge pixels (anti-aliased glyph/card borders)
-can land differently between two runs of the *same* binary on the
-*same* image. Observed magnitude: 1-2 differing pixels in a 2400x1080
-frame, always on edge pixels - which is enough to fail the
-byte-exact `git diff` gate. Forcing one thread removes the
-scheduling variance entirely. The cost is slower rendering, which
-does not matter for a handful of still captures; do not set it on
-interactive runs.
+reproducible. Two separate causes, two separate mitigations:
+
+- **Thread scheduling**: llvmpipe bins screen tiles across threads
+  and a handful of edge pixels can land differently run-to-run.
+  `capture-screenshots.sh` exports `LP_NUM_THREADS=1` to remove the
+  scheduling variance (slower, irrelevant for still captures - do
+  not set it on interactive runs).
+- **Per-CPU JIT**: llvmpipe JIT-compiles its rasterizer for the host
+  CPU, so two machines with different ISAs produce +/-1 LSB
+  differences on anti-aliased edge pixels *deterministically* - the
+  same files drift by the same 1-2 pixels every run. Threads do not
+  fix this.
+
+Because the JIT drift is inherent, the visual-diff check is NOT a
+byte-exact `git diff`: `tools/image_diff.gd` runs inside the pinned
+image and compares baselines to captures per-pixel with a channel
+epsilon (4) and a hard ceiling (32 = real content change), failing
+past 0.1% of pixels. Added/deleted baseline files still hard-fail
+via `git status`. Net effect: edge-pixel jitter passes, any
+meaningful layout/content change does not.
 
 ## Gotchas
 
