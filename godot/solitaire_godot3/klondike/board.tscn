@@ -20,6 +20,7 @@
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_normal.png" type="Texture" id=22]
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_hover.png" type="Texture" id=23]
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_pressed.png" type="Texture" id=24]
+[ext_resource path="res://klondike/touch_scroll.gd" type="Script" id=25]
 
 [sub_resource type="NativeScript" id=1]
 resource_name = "KlondikeCore"
@@ -376,6 +377,7 @@ color = Color( 0, 0, 0, 0.72 )
 anchor_right = 1.0
 anchor_bottom = 1.0
 scroll_horizontal_enabled = false
+script = ExtResource( 25 )
 
 [node name="Center" type="CenterContainer" parent="SettingsPanel/Scroll"]
 size_flags_horizontal = 3

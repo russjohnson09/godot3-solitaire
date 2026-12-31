@@ -1364,8 +1364,15 @@ func _update_auto_check_button() -> void:
 
 func _on_exit() -> void:
 	# There is no game-select menu to go back to - exiting is the
-	# only "leave the board" action.
-	get_tree().quit()
+	# only "leave the board" action. On Android, quit() finishes the
+	# Activity but the OS keeps the process cached in recents, which
+	# reads as "the app did not exit" - kill the process so Exit
+	# actually exits. Settings are saved on change, so nothing is
+	# lost to the abrupt exit.
+	if OS.get_name() == "Android":
+		OS.kill(OS.get_process_id())
+	else:
+		get_tree().quit()
 
 
 func _on_board_changed() -> void:

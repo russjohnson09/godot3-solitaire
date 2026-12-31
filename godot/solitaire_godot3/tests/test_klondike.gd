@@ -263,6 +263,8 @@ func _run() -> void:
 	_check(deal_btn.rect_min_size.y >= tap_min, "touch UI grows the seed popup buttons")
 	_check(card_back_picker.rect_min_size.y >= tap_min, "touch UI grows the settings option picker")
 	_check(drag_tgl.rect_min_size.y >= tap_min, "touch UI grows the settings toggles")
+	var settings_scroll: ScrollContainer = main.get_node("SettingsPanel/Scroll")
+	_check(settings_scroll.get_script() != null, "settings scroll has the touch drag-scroll script")
 	_check(seed_edit.rect_min_size.y >= tap_min, "touch UI grows the seed input")
 	_check(seed_edit.rect_min_size.x == 320.0, "seed input keeps its width")
 	var grown_size: int = (new_game_btn.get_font("font") as DynamicFont).size
