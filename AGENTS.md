@@ -341,6 +341,14 @@ source and licence for each asset set, and
 `klondike_update_cards` re-downloads from. Keep both current when
 adding or replacing assets.
 
+`ASSETS_USED.MD` is machine-parsed: **every `| \`name.svg\` |` table
+row must carry an http(s) URL in the second column**, or
+`parse_assets_used` errors. Generated/non-downloadable art goes in
+bullets or prose, not a table row. After editing the file, run
+`cargo test --manifest-path rust/klondike/Cargo.toml -p
+klondike_update_cards` - `real_asset_table_lists_every_deck_card`
+verifies the doc still parses and lists the full deck.
+
 ## TODO items
 
 Deferred work lives in `TODO.md` at the repo root. Three rules for
