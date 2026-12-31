@@ -2,8 +2,8 @@ extends Node
 ## Entry point: hands off to the Klondike board immediately. One
 ## scene serves every target - board.gd adapts to touch hosts itself
 ## (touch-scaled UI, safe-area insets, Back-quits-at-top-level on
-## Android); the board's Settings > "Menu" button and Esc-exit route
-## back here.
+## Android); the board's Settings > "Exit" button quits the app
+## (there is no game-select menu to route back to).
 ##
 ## Screen-size previews (dev, desktop): set KLONDIKE_WINDOW to a named
 ## preset or a literal "WxH" before launch -

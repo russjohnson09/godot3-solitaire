@@ -38,20 +38,23 @@ Container Registry (ghcr.io) as:
 
 ## Local use
 
-With Docker running (see `scripts/start-docker.sh`):
-
-```bash
-docker build -f Dockerfile.visual -t solitaire-visual .
-# The image has no Rust toolchain - stage the .so first on a Linux
-# host, or run inside a container that has cargo:
-docker run --rm -v "$PWD:/work" solitaire-visual
-```
-
-Or pull the published image: `docker pull
-ghcr.io/russjohnson09/godot3-solitaire/visual:latest`.
+`scripts/capture-screenshots-docker.sh` reproduces the whole CI path
+with Docker running (see `scripts/start-docker.sh`): it builds the
+`.so` for Linux in a throwaway `rust` container (the host may not be
+Linux or have libclang), pulls `visual:latest` (falling back to a
+local `Dockerfile.visual` build - set `VISUAL_BUILD_IMAGE=1` to force
+it, e.g. when testing a Dockerfile edit), then `docker run`s the
+image so baselines land in the committed dirs byte-identically to CI.
+The script is what agents run after a deliberate UI change to refresh
+baselines before pushing.
 
 ## Notes
 
+- **Viewing the image in GitHub**: the repo page's right sidebar has
+  a "Packages" section linking to the `visual` package page (tags,
+  pull command, layer sizes). All packages for the account live
+  under `github.com/users/russjohnson09/packages`; CLI equivalent:
+  `gh api /user/packages?package_type=container`.
 - The package inherits the repo's visibility (public) - anonymous
   pulls work; the workflow still logs in with `GITHUB_TOKEN`
   (`packages: read`) so it is unaffected by unauthenticated rate

@@ -46,11 +46,15 @@ const MARGIN = 16.0
 ## The menu column's top offset, matching stock_waste.gd's TOP_GAP so
 ## the buttons line up with the stock/waste/foundation row.
 const MENU_TOP_GAP = 10.0
-## Card-back choices offered under Settings, in OptionButton order.
+## Card-back choices offered in the Settings card-back popup, in
+## grid order (left-to-right, top-to-bottom).
 const CARD_BACKS = [
 	"Back01.svg", "Back02.svg", "Back03.svg", "Back04.svg",
 	"Back05.svg", "Back06.svg", "Back07.svg", "Back08.svg",
 ]
+## Preview thumbnail size in the card-back popup grid - the card
+## aspect (2.5:3.5) at a comfortable pick size.
+const CARD_BACK_PREVIEW := Vector2(96, 134)
 ## Settings persistence: one ConfigFile section holding every
 ## Settings-panel option so choices survive restarts.
 const SETTINGS_PATH = "user://klondike_settings.cfg"
@@ -82,24 +86,27 @@ onready var undo_button: Button = $VBox/BoardArea/MenuColumn/UndoButton
 onready var auto_check_button: Button = $VBox/BoardArea/MenuColumn/AutoCheckButton
 onready var settings_button: Button = $VBox/BoardArea/MenuColumn/SettingsButton
 onready var settings_panel: ColorRect = $SettingsPanel
-onready var seed_button: Button = $SettingsPanel/Scroll/Center/VBox/SeedButton
-onready var menu_back_button: Button = $SettingsPanel/Scroll/Center/VBox/MenuBackButton
-onready var autoplay_button: Button = $SettingsPanel/Scroll/Center/VBox/AutoplayButton
-onready var force_endgame_button: Button = $SettingsPanel/Scroll/Center/VBox/ForceEndgameButton
-onready var drag_toggle: CheckButton = $SettingsPanel/Scroll/Center/VBox/DragToggle
-onready var auto_reveal_toggle: CheckButton = $SettingsPanel/Scroll/Center/VBox/AutoRevealToggle
-onready var card_back_option: OptionButton = $SettingsPanel/Scroll/Center/VBox/CardBackOption
-onready var close_settings_button: Button = $SettingsPanel/Scroll/Center/VBox/CloseButton
+onready var seed_button: Button = $SettingsPanel/Scroll/Center/Panel/VBox/SeedButton
+onready var exit_button: Button = $SettingsPanel/Scroll/Center/Panel/VBox/ExitButton
+onready var autoplay_button: Button = $SettingsPanel/Scroll/Center/Panel/VBox/AutoplayButton
+onready var force_endgame_button: Button = $SettingsPanel/Scroll/Center/Panel/VBox/ForceEndgameButton
+onready var drag_toggle: CheckButton = $SettingsPanel/Scroll/Center/Panel/VBox/DragToggle
+onready var auto_reveal_toggle: CheckButton = $SettingsPanel/Scroll/Center/Panel/VBox/AutoRevealToggle
+onready var card_back_button: Button = $SettingsPanel/Scroll/Center/Panel/VBox/CardBackButton
+onready var close_settings_button: Button = $SettingsPanel/Scroll/Center/Panel/VBox/CloseButton
+onready var card_back_panel: ColorRect = $CardBackPanel
+onready var card_back_grid: GridContainer = $CardBackPanel/Center/Panel/VBox/Grid
+onready var close_card_back_button: Button = $CardBackPanel/Center/Panel/VBox/CloseButton
 onready var autoplay_timer: Timer = $AutoplayTimer
 onready var moves_label: Label = $VBox/TopBar/MovesLabel
 onready var stock_label: Label = $VBox/TopBar/StockLabel
 onready var game_over_panel: ColorRect = $GameOver
-onready var result_label: Label = $GameOver/Center/VBox/ResultLabel
-onready var again_button: Button = $GameOver/Center/VBox/Buttons/AgainButton
+onready var result_label: Label = $GameOver/Center/Panel/VBox/ResultLabel
+onready var again_button: Button = $GameOver/Center/Panel/VBox/Buttons/AgainButton
 onready var seed_panel: ColorRect = $SeedPanel
-onready var seed_input: LineEdit = $SeedPanel/Center/VBox/SeedInput
-onready var deal_button: Button = $SeedPanel/Center/VBox/Buttons/DealButton
-onready var cancel_button: Button = $SeedPanel/Center/VBox/Buttons/CancelButton
+onready var seed_input: LineEdit = $SeedPanel/Center/Panel/VBox/SeedInput
+onready var deal_button: Button = $SeedPanel/Center/Panel/VBox/Buttons/DealButton
+onready var cancel_button: Button = $SeedPanel/Center/Panel/VBox/Buttons/CancelButton
 onready var seed_label: Label = $SeedLabel
 onready var version_label: Label = $VersionWatermark
 
@@ -403,6 +410,7 @@ func _apply_touch_ui() -> void:
 	_touch_ui_scaled = true
 	var ui_roots: Array = [
 		top_bar, game_over_panel, seed_panel, settings_panel,
+		card_back_panel,
 	]
 	for ui_root in ui_roots:
 		if ui_root == null:
@@ -436,6 +444,21 @@ func _grow_touch_control(control: Control) -> void:
 		control.rect_min_size.y = max(
 			control.rect_min_size.y, TOUCH_TAP_MIN
 		)
+
+
+## Shared 1px transparent texture used to hide CheckButton switch
+## icons - the toggle's pressed/unpressed banner art carries the
+## state, so no switch is drawn at all.
+var _blank_icon_texture: ImageTexture = null
+
+func _blank_icon() -> ImageTexture:
+	if _blank_icon_texture == null:
+		var image := Image.new()
+		image.create(1, 1, false, Image.FORMAT_RGBA8)
+		image.fill(Color(0, 0, 0, 0))
+		_blank_icon_texture = ImageTexture.new()
+		_blank_icon_texture.create_from_image(image)
+	return _blank_icon_texture
 
 
 func _grow_touch_font(control: Control, scale: float = TOUCH_FONT_SCALE) -> void:
@@ -1053,19 +1076,36 @@ func _setup_ui() -> void:
 	auto_check_button.connect("pressed", self, "_on_auto_check")
 	settings_button.connect("pressed", self, "_on_settings_button")
 	seed_button.connect("pressed", self, "_on_seed_button")
-	menu_back_button.connect("pressed", self, "_on_menu")
+	exit_button.connect("pressed", self, "_on_exit")
 	settings_panel.connect("gui_input", self, "_on_settings_panel_input")
 	# Restore the saved option states before wiring the signals so
 	# programmatic sets can't fire the handlers (and a missing file
 	# keeps the board.tscn defaults, which match the var defaults).
 	drag_toggle.pressed = _drag_mode
 	auto_reveal_toggle.pressed = _auto_reveal
+	# The toggles read as plain banner buttons: pressed art = on,
+	# normal = off. The theme's on/off switch icons are replaced by a
+	# transparent pixel - the whole row is the tap target.
+	for toggle in [drag_toggle, auto_reveal_toggle]:
+		for icon_name in ["on", "off", "on_disabled", "off_disabled"]:
+			toggle.add_icon_override(icon_name, _blank_icon())
+	# The card-back row opens a popup grid of previews (TextureButtons
+	# built from CARD_BACKS - data-driven, so a new back in the array
+	# shows up with no scene edits).
 	for back in CARD_BACKS:
-		card_back_option.add_item(back)
-	card_back_option.select(max(0, CARD_BACKS.find(_card_back)))
+		var pick := TextureButton.new()
+		pick.texture_normal = load("res://assets/cards/" + back)
+		pick.expand = true
+		pick.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		pick.rect_min_size = CARD_BACK_PREVIEW
+		pick.connect("pressed", self, "_on_card_back_picked", [back])
+		card_back_grid.add_child(pick)
+	_update_card_back_button()
 	drag_toggle.connect("toggled", self, "_on_drag_toggled")
 	auto_reveal_toggle.connect("toggled", self, "_on_auto_reveal_toggled")
-	card_back_option.connect("item_selected", self, "_on_card_back_selected")
+	card_back_button.connect("pressed", self, "_on_card_back_button")
+	card_back_panel.connect("gui_input", self, "_on_card_back_panel_input")
+	close_card_back_button.connect("pressed", self, "_on_close_card_back_panel")
 	_apply_card_back()
 	close_settings_button.connect("pressed", self, "_on_close_settings")
 	autoplay_button.connect("pressed", self, "_on_autoplay_toggle")
@@ -1183,10 +1223,39 @@ func _on_auto_reveal_toggled(on: bool) -> void:
 	refresh()
 
 
-func _on_card_back_selected(index: int) -> void:
-	_card_back = CARD_BACKS[index]
+## Settings "Card back" row: opens the preview popup and dims every
+## preview except the current pick so the selection reads at a glance.
+func _on_card_back_button() -> void:
+	if card_back_panel == null:
+		return
+	for i in range(card_back_grid.get_child_count()):
+		var pick: TextureButton = card_back_grid.get_child(i)
+		pick.modulate = Color(1, 1, 1) if CARD_BACKS[i] == _card_back \
+			else Color(0.55, 0.55, 0.55)
+	card_back_panel.visible = true
+
+
+func _on_close_card_back_panel() -> void:
+	if card_back_panel != null:
+		card_back_panel.visible = false
+
+
+func _on_card_back_panel_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index == BUTTON_LEFT:
+		_on_close_card_back_panel()
+
+
+func _on_card_back_picked(back: String) -> void:
+	_card_back = back
 	_save_settings()
 	_apply_card_back()
+	_update_card_back_button()
+	_on_close_card_back_panel()
+
+
+func _update_card_back_button() -> void:
+	card_back_button.text = "Card back: " + _card_back.trim_suffix(".svg")
 
 
 ## Read SETTINGS_PATH into the settings vars. A missing or
@@ -1293,8 +1362,10 @@ func _update_auto_check_button() -> void:
 	)
 
 
-func _on_menu() -> void:
-	get_tree().change_scene_to(load("res://main.tscn"))
+func _on_exit() -> void:
+	# There is no game-select menu to go back to - exiting is the
+	# only "leave the board" action.
+	get_tree().quit()
 
 
 func _on_board_changed() -> void:

@@ -9,9 +9,9 @@ extends Node
 ## the game:
 ##
 ##   xvfb-run -a -s "-screen 0 1480x1000x24" godot \
-##       --rendering-driver opengl3 --audio-driver Dummy \
+##       --audio-driver Dummy \
 ##       --resolution 1280x800 --path godot/solitaire_godot3 \
-##       res://tools/capture_klondike_screenshots.tscn
+##       tools/capture_klondike_screenshots.tscn
 ##
 ## Screens captured, in order (fixed seed, no network):
 ##   01-new-game.png    -- fresh deal of seed KLONDIKE_SCREENSHOT_SEED
@@ -20,18 +20,26 @@ extends Node
 ##   02-settings.png    -- the settings overlay over the fresh deal;
 ##                          the controls column scrolls when it
 ##                          outgrows the screen (touch fonts)
-##   03-in-progress.png -- after three stock draws, with the waste
+##   03-card-back.png   -- the card-back preview popup opened from
+##                          the settings row
+##   04-settings-scrolled.png
+##                       -- the settings overlay scrolled to the
+##                          bottom; proves the ScrollContainer
+##                          actually scrolls (the last option must
+##                          be visible)
+##   05-in-progress.png -- after three stock draws, with the waste
 ##                          top card picked (selection highlight)
-##   04-auto-check.png  -- the open endgame with the menu column's
+##   06-auto-check.png  -- the open endgame with the menu column's
 ##                          fourth button offered
 ##                          (debug_one_move_from_auto_finish() plus
 ##                          the last waste placement)
-##   05-game-over.png   -- the win overlay, reached by pressing the
+##   07-game-over.png   -- the win overlay, reached by pressing the
 ##                          offered Auto check button
 ##
 ## Needs a real renderer: under --headless the dummy driver returns
 ## empty viewport images, so captures must run under Xvfb (or a real
-## display) with opengl3.
+## display). Do not add --rendering-driver: a driver the binary lacks
+## makes Godot demote the positional scene arg to a plain project run.
 ##
 ## Configuration via environment variables,
 ## or equivalently user args after "--" on the godot command line:
@@ -168,37 +176,61 @@ func _run() -> void:
 	settings_button.emit_signal("pressed")
 	yield(_settle(), "completed")
 	_capture("02-settings.png")
+
+	# 03: the card-back picker over the settings panel - the grid of
+	# TextureButton previews built from CARD_BACKS, with every back
+	# but the current one dimmed.
+	var card_back_button: Button = board.get_node(
+		"SettingsPanel/Scroll/Center/Panel/VBox/CardBackButton")
+	card_back_button.emit_signal("pressed")
+	yield(_settle(), "completed")
+	_capture("03-card-back.png")
+	var close_back_button: Button = board.get_node(
+		"CardBackPanel/Center/Panel/VBox/CloseButton")
+	close_back_button.emit_signal("pressed")
+	yield(_settle(), "completed")
+
+	# 04: same overlay scrolled to the bottom. Scrolling the
+	# ScrollContainer directly (rather than simulating wheel/drag
+	# input) keeps the check deterministic; if the container cannot
+	# scroll, scroll_vertical stays 0 and the shot is identical to
+	# 02, which is itself the failure signal on the phone target.
+	var scroll: ScrollContainer = board.get_node("SettingsPanel/Scroll")
+	var vbox: Control = board.get_node("SettingsPanel/Scroll/Center/Panel/VBox")
+	scroll.scroll_vertical = int(vbox.rect_size.y)
+	yield(_settle(), "completed")
+	_capture("04-settings-scrolled.png")
 	var close_button: Button = board.get_node(
-		"SettingsPanel/Scroll/Center/VBox/CloseButton")
+		"SettingsPanel/Scroll/Center/Panel/VBox/CloseButton")
 	close_button.emit_signal("pressed")
 	yield(_settle(), "completed")
 
-	# 03: a few stock draws, then pick the waste top card so the
+	# 05: a few stock draws, then pick the waste top card so the
 	# shot shows the waste fan plus the selection highlight --
 	# the most layout-sensitive elements after the tableau.
 	for i in range(3):
 		core.click_stock()
 	core.pick_waste()
 	yield(_settle(), "completed")
-	_capture("03-in-progress.png")
+	_capture("05-in-progress.png")
 
-	# 04: the Auto check offer. The debug endgame leaves one waste
+	# 06: the Auto check offer. The debug endgame leaves one waste
 	# card to place; dropping it on the tableau opens the endgame so
 	# the menu column shows its fourth button.
 	core.debug_one_move_from_auto_finish()
 	core.pick_waste()
 	core.drop_on_tableau(0)
 	yield(_settle(), "completed")
-	_capture("04-auto-check.png")
+	_capture("06-auto-check.png")
 
-	# 05: the win overlay. Pressing the offered Auto check sweeps
+	# 07: the win overlay. Pressing the offered Auto check sweeps
 	# every card to the foundations and fires game_over, which the
 	# board shows as the GameOver panel.
 	var auto_button: Button = board.get_node(
 		"VBox/BoardArea/MenuColumn/AutoCheckButton")
 	auto_button.emit_signal("pressed")
 	yield(_settle(), "completed")
-	_capture("05-game-over.png")
+	_capture("07-game-over.png")
 
 	if failures > 0:
 		push_error("capture_klondike_screenshots: %d capture(s) failed" % failures)

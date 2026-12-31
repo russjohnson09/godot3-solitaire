@@ -235,21 +235,40 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   job lives in reusable `export-all.yml`, shared by `build.yml`
   (PRs) and `release.yml` (main).
 - **Screenshots**: `tools/capture_klondike_screenshots.tscn` renders
-  the board to `screenshots/klondike/*.png` (fresh deal, in-progress,
-  win overlay - fixed `KLONDIKE_SCREENSHOT_SEED`, default 1). It needs
-  a real renderer - run it windowed (xvfb on Linux), not `-s`
-  headless: the viewport readback blocks when nothing presents
-  frames. `screenshots/` is committed; the Godot-3 API notes in the
-  tool's header doc apply (`get_data()` + `flip_y()`, not
-  `get_image()`/`frame_post_draw`).
+  the board through seven seeded states (new game, settings open,
+  card-back picker, settings scrolled to the bottom, in-progress,
+  auto-check offered, game-over; fixed
+  `KLONDIKE_SCREENSHOT_SEED`, default 1). The overlay/popup
+  structure and per-state gallery live in
+  `docs/technical/UI_LAYOUT.MD`; full capture details - including
+  why a real display is required (Godot 3's headless mode does not
+  render) and platform gotchas - live in
+  `docs/technical/SCREENSHOT_CAPTURE.MD`.
+- **Two ways to capture.** `scripts/capture-screenshots.sh --local`
+  runs natively and writes disposable previews to
+  `screenshots/local/` (gitignored) - the fast loop for eyeballing a
+  layout or letting an AI agent read the PNGs to check a menu is
+  formatted properly. It is NOT byte-stable, so never commit its
+  output. `scripts/capture-screenshots-docker.sh` is the
+  CI-equivalent: it captures inside the pinned `Dockerfile.visual`
+  image (GHCR pull or local build) into the committed baseline dirs -
+  see `docs/technical/GHCR_VISUAL_IMAGE.MD`.
+- **UI-change workflow**: iterate locally on the phone pass first -
+  `scripts/capture-screenshots.sh --local phone` - since the touch
+  layout + safe-area insets are where formatting breaks. Once the
+  phone shots look right, confirm all targets with
+  `scripts/capture-screenshots-docker.sh` and commit the result.
+- **Docs**: `scripts/check-doc-links.sh` verifies every relative
+  link and image ref in `docs/**` resolves to a real file - run it
+  before pushing changes to docs or files they link to (e.g.
+  `screenshots/`). The `docs.yml` workflow gates PRs on it.
 - **UI changes update screenshots.** Any change that alters the
   board's look (layout, themes, fonts, textures, watermarks) must
   regenerate the committed baselines in the same change: run
-  `scripts/capture-screenshots.sh` (or the `update-snapshots`
-  workflow_dispatch on `visual.yml`, which captures inside the
-  pinned Docker image - the authoritative renderer) and commit the
-  diff. Never leave stale baselines: the visual-diff check on PRs
-  compares against them.
+  `scripts/capture-screenshots-docker.sh` (or the `update-snapshots`
+  workflow_dispatch on `visual.yml`) and commit the diff. Never
+  leave stale baselines: the visual-diff check on PRs compares
+  against them.
 
 ## Testing Godot projects
 
