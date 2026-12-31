@@ -89,10 +89,11 @@ These files live in `godot/solitaire_godot3/assets/cards/` inside the solitaire_
 `python scripts/generate-card-backs.py` rather than downloaded - the
 Win95-style "wallpaper" backs the OpenClipart set lacks:
 
-| File | Composition | License |
-|------|-------------|---------|
-| `Back11.svg` | Fish tank: Kenney Fish Pack sprites (CC0, vendored under `assets/cards/back_src/kenney_fish/` - see `docs/assets/used/KENNEY_FISH_PACK.MD`) over a procedural water gradient | CC0 |
-| `Back12.svg` | Retro sunset: procedural SVG shapes only | CC0 |
+- `Back11.svg` - fish tank: Kenney Fish Pack sprites (CC0, vendored
+  under `assets/cards/back_src/kenney_fish/` - see
+  `docs/assets/used/KENNEY_FISH_PACK.MD`) over a procedural water
+  gradient. CC0.
+- `Back12.svg` - retro sunset: procedural SVG shapes only. CC0.
 
 Re-run the script after editing a scene or adding `back_src` sprites,
 then commit the SVG plus an `.svg.import` sidecar copied from an
