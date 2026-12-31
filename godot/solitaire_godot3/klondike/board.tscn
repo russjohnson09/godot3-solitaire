@@ -21,6 +21,7 @@
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_hover.png" type="Texture" id=23]
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_pressed.png" type="Texture" id=24]
 [ext_resource path="res://klondike/touch_scroll.gd" type="Script" id=25]
+[ext_resource path="res://klondike/win_bounce.tscn" type="PackedScene" id=26]
 
 [sub_resource type="NativeScript" id=1]
 resource_name = "KlondikeCore"
@@ -268,6 +269,8 @@ custom_fonts/font = ExtResource( 10 )
 text = "Seed: 0"
 align = 2
 valign = 2
+
+[node name="WinBounce" parent="." instance=ExtResource( 26 )]
 
 [node name="GameOver" type="ColorRect" parent="."]
 visible = false

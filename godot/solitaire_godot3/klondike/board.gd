@@ -101,6 +101,7 @@ onready var close_card_back_button: Button = $CardBackPanel/Center/Panel/VBox/Cl
 onready var autoplay_timer: Timer = $AutoplayTimer
 onready var moves_label: Label = $VBox/TopBar/MovesLabel
 onready var stock_label: Label = $VBox/TopBar/StockLabel
+onready var win_bounce: Control = $WinBounce
 onready var game_over_panel: ColorRect = $GameOver
 onready var result_label: Label = $GameOver/Center/Panel/VBox/ResultLabel
 onready var again_button: Button = $GameOver/Center/Panel/VBox/Buttons/AgainButton
@@ -1115,6 +1116,8 @@ func _setup_ui() -> void:
 	cancel_button.connect("pressed", self, "_on_cancel_seed")
 	autoplay_timer.connect("timeout", self, "_on_autoplay_timeout")
 	again_button.connect("pressed", self, "_on_new_game")
+	if win_bounce != null:
+		win_bounce.connect("finished", self, "_show_game_over_panel")
 	if _is_touch_ui():
 		_apply_touch_ui()
 
@@ -1141,6 +1144,8 @@ func _start_game(deal_seed: int) -> void:
 ## slot claims are per-deal display state too: a fresh deal starts
 ## with four unclaimed piles.
 func _reset_deal_view() -> void:
+	if win_bounce != null:
+		win_bounce.stop()
 	if game_over_panel != null:
 		game_over_panel.visible = false
 	if seed_panel != null:
@@ -1440,8 +1445,62 @@ func _on_game_over(won: bool) -> void:
 	_set_autoplay(false)
 	if result_label != null:
 		result_label.text = "You win!" if won else "No more moves."
+	if won and win_bounce != null:
+		# Deferred: this handler runs inside the core's game_over
+		# emission and the launch builder re-enters the core
+		# (foundation_len/get_seed) - calling it here would trip
+		# GDNative's borrow check.
+		call_deferred("_begin_win_bounce")
+		return
+	_show_game_over_panel()
+
+
+## Deferred half of _on_game_over's win path. Falls back to the
+## panel when there is nothing to animate (e.g. editor preview).
+func _begin_win_bounce() -> void:
+	var deal_seed := 0
+	if core != null:
+		deal_seed = max(_core_int(core.get_seed()), 0)
+	if not win_bounce.begin(_win_bounce_launches(), deal_seed):
+		_show_game_over_panel()
+
+
+func _show_game_over_panel() -> void:
 	if game_over_panel != null:
 		game_over_panel.visible = true
+
+
+## Build the bounce sequence: every foundation card, top card first,
+## alternating piles the way the original spills all four suits. The
+## overlay draws the same art the piles do (the face textures live
+## in res://assets/cards/, named by each card info's `svg` field).
+func _win_bounce_launches() -> Array:
+	var launches := []
+	if foundations == null or win_bounce == null:
+		return launches
+	var origin: Vector2 = win_bounce.get_global_rect().position
+	win_bounce.card_size = Vector2(card_w, card_h)
+	var pile_suits := []
+	var max_len := 0
+	for pile in 4:
+		var suit: int = _foundation_slots[pile]
+		pile_suits.append(suit)
+		if suit >= 0:
+			max_len = max(max_len, _foundation_len(suit))
+	for level in range(max_len - 1, -1, -1):
+		for pile in 4:
+			var suit: int = pile_suits[pile]
+			if suit < 0 or level >= _foundation_len(suit):
+				continue
+			var info: Dictionary = _foundation_card(suit, level)
+			if info.empty():
+				continue
+			var pile_node: Control = foundations.get_pile(pile)
+			launches.append({
+				"texture": load("res://assets/cards/" + str(info["svg"])),
+				"pos": pile_node.get_global_rect().position - origin,
+			})
+	return launches
 
 
 func _input(event: InputEvent) -> void:
@@ -1452,7 +1511,9 @@ func _input(event: InputEvent) -> void:
 		# removes this node from the tree, after which
 		# get_viewport() returns null.
 		get_viewport().set_input_as_handled()
-		if _drag.get("active", false):
+		if win_bounce != null and win_bounce.is_playing():
+			win_bounce.skip()
+		elif _drag.get("active", false):
 			_cancel_drag()
 		elif settings_panel != null and settings_panel.visible:
 			settings_panel.visible = false
