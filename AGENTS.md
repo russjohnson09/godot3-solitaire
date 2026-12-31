@@ -262,6 +262,10 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   link and image ref in `docs/**` resolves to a real file - run it
   before pushing changes to docs or files they link to (e.g.
   `screenshots/`). The `docs.yml` workflow gates PRs on it.
+- **CI gates**: `main` is a protected branch - PRs need the checks
+  listed in `docs/technical/CI_CHECKS.MD`. Never path-filter a
+  workflow that produces a required check (a check that never runs
+  blocks the merge).
 - **UI changes update screenshots.** Any change that alters the
   board's look (layout, themes, fonts, textures, watermarks) must
   regenerate the committed baselines in the same change: run
