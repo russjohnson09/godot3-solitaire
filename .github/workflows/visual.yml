@@ -133,16 +133,38 @@ jobs:
           cache-from: type=gha,scope=visual
           cache-to: type=gha,mode=max,scope=visual
 
+      # Captures overwrite the baselines in place, so snapshot the
+      # committed versions first for the tolerant compare below.
+      - name: Extract committed baselines
+        run: |
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive HEAD -- godot/solitaire_godot3/screenshots \
+            | tar -x -C "$RUNNER_TEMP/baseline"
+
       - name: Capture screenshots
         run: docker run --rm -v "$PWD:/work" "$VISUAL_IMAGE"
 
       - name: Diff against committed baselines
         if: ${{ !inputs.update-snapshots }}
         run: |
-          if ! git diff --exit-code -- 'godot/solitaire_godot3/screenshots/*.png'; then
-            echo "::error::seeded screenshots changed - if the scene changed on purpose, rerun this workflow on the branch with update-snapshots=true to regenerate baselines"
+          # llvmpipe JIT-compiles its rasterizer for the host CPU, so
+          # captures are not byte-stable across machines: 1-2 edge
+          # pixels land +/-1 LSB differently between runner SKUs even
+          # in the same pinned image. tools/image_diff.gd compares
+          # pixels with a small epsilon inside the image instead of a
+          # byte-exact git diff; added/deleted files still hard-fail.
+          if [ -n "$(git status --porcelain -- godot/solitaire_godot3/screenshots | grep -v '^ M')" ]; then
+            git status --porcelain -- godot/solitaire_godot3/screenshots
+            echo "::error::screenshot baselines added or deleted - commit regenerated baselines"
             exit 1
           fi
+          docker run --rm -v "$PWD:/work" \
+            -v "$RUNNER_TEMP/baseline:/baseline:ro" \
+            --entrypoint godot "$VISUAL_IMAGE" \
+            --path /work/godot/solitaire_godot3 \
+            -s res://tools/image_diff.gd --audio-driver Dummy -- \
+            /baseline/godot/solitaire_godot3/screenshots \
+            /work/godot/solitaire_godot3/screenshots
 
       - name: Commit regenerated baselines
         if: inputs.update-snapshots
