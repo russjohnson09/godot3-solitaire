@@ -341,6 +341,23 @@ source and licence for each asset set, and
 `klondike_update_cards` re-downloads from. Keep both current when
 adding or replacing assets.
 
+## TODO items
+
+Deferred work lives in `TODO.md` at the repo root. Three rules for
+every item:
+
+- **Record the original prompt** - quote the user's request
+  verbatim in a `> Prompt:` line under the item's heading. The
+  prompt is the intent and the acceptance criteria; context notes
+  can come after it.
+- **Commit the addition immediately** - on whatever branch the
+  work was discussed, not bundled into a later change.
+- **Remove the item when complete** - delete the section in the
+  commit that finishes the work; nothing gets checked off and left
+  behind.
+
+The header comment in `TODO.md` shows the item format.
+
 ## Branching
 
 `main` is the default branch and must not be committed or pushed to
