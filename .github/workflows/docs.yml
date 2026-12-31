@@ -1,0 +1,34 @@
+name: Docs
+
+# Dead-link check for markdown docs: every relative link/image ref
+# must resolve to a real file. Cheap enough to run on every docs
+# change; keep it out of the slow jobs.
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - '**.md'
+      - '**.MD'
+      - 'scripts/check-doc-links.sh'
+      - '.github/workflows/docs.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '**.md'
+      - '**.MD'
+      - 'scripts/check-doc-links.sh'
+      - '.github/workflows/docs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Check doc links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: sh scripts/check-doc-links.sh

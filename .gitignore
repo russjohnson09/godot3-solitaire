@@ -20,5 +20,9 @@ keystores/
 **/bin/**/*.dll
 godot/solitaire_godot3/dist/
 
+# Disposable local captures (capture-screenshots.sh --local): previews
+# for eyeballing layout, not byte-stable baselines - never commit.
+godot/solitaire_godot3/screenshots/local/
+
 # Local agent/CI watch logs - visibility only, never commit
 logs/

@@ -20,6 +20,7 @@
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_normal.png" type="Texture" id=22]
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_hover.png" type="Texture" id=23]
 [ext_resource path="res://assets/textures/ui/menu_button_emerald_pressed.png" type="Texture" id=24]
+[ext_resource path="res://klondike/touch_scroll.gd" type="Script" id=25]
 
 [sub_resource type="NativeScript" id=1]
 resource_name = "KlondikeCore"
@@ -29,36 +30,79 @@ library = ExtResource( 17 )
 [sub_resource type="StyleBoxTexture" id=3]
 texture = ExtResource( 20 )
 region_rect = Rect2( 0, 0, 189, 48 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id=4]
 texture = ExtResource( 21 )
 region_rect = Rect2( 0, 0, 189, 48 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id=8]
 texture = ExtResource( 19 )
 region_rect = Rect2( 0, 0, 189, 48 )
 modulate_color = Color( 0.45, 0.45, 0.45, 0.8 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id=2]
 texture = ExtResource( 19 )
 region_rect = Rect2( 0, 0, 189, 48 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id=6]
 texture = ExtResource( 23 )
 region_rect = Rect2( 0, 0, 189, 48 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id=7]
 texture = ExtResource( 24 )
 region_rect = Rect2( 0, 0, 189, 48 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [sub_resource type="StyleBoxTexture" id=9]
 texture = ExtResource( 22 )
 region_rect = Rect2( 0, 0, 189, 48 )
 modulate_color = Color( 0.45, 0.45, 0.45, 0.8 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id=25]
+bg_color = Color( 0.04, 0.05, 0.07, 0.95 )
+corner_radius_top_right = 12
+corner_radius_top_left = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 40.0
+content_margin_top = 28.0
+content_margin_right = 40.0
+content_margin_bottom = 28.0
 
 [sub_resource type="StyleBoxTexture" id=5]
 texture = ExtResource( 22 )
 region_rect = Rect2( 0, 0, 189, 48 )
+margin_left = 40.0
+margin_top = 10.0
+margin_right = 40.0
+margin_bottom = 10.0
 
 [node name="Board" type="Control"]
 anchor_right = 1.0
@@ -235,25 +279,35 @@ color = Color( 0, 0, 0, 0.72 )
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="VBox" type="VBoxContainer" parent="GameOver/Center"]
+[node name="Panel" type="PanelContainer" parent="GameOver/Center"]
+custom_styles/panel = SubResource( 25 )
+
+[node name="VBox" type="VBoxContainer" parent="GameOver/Center/Panel"]
 margin_left = 539.0
 margin_top = 335.0
 margin_right = 741.0
 margin_bottom = 465.0
 custom_constants/separation = 18
 
-[node name="ResultLabel" type="Label" parent="GameOver/Center/VBox"]
+[node name="ResultLabel" type="Label" parent="GameOver/Center/Panel/VBox"]
 custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 11 )
 text = "You win!"
 align = 1
 
-[node name="Buttons" type="HBoxContainer" parent="GameOver/Center/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="GameOver/Center/Panel/VBox"]
 custom_constants/separation = 16
 alignment = 1
 
-[node name="AgainButton" type="Button" parent="GameOver/Center/VBox/Buttons"]
+[node name="AgainButton" type="Button" parent="GameOver/Center/Panel/VBox/Buttons"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 7 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "New game"
 
 [node name="SeedPanel" type="ColorRect" parent="."]
@@ -266,34 +320,51 @@ color = Color( 0, 0, 0, 0.72 )
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="VBox" type="VBoxContainer" parent="SeedPanel/Center"]
+[node name="Panel" type="PanelContainer" parent="SeedPanel/Center"]
+custom_styles/panel = SubResource( 25 )
+
+[node name="VBox" type="VBoxContainer" parent="SeedPanel/Center/Panel"]
 margin_left = 480.0
 margin_top = 316.0
 margin_right = 800.0
 margin_bottom = 484.0
 custom_constants/separation = 18
 
-[node name="PromptLabel" type="Label" parent="SeedPanel/Center/VBox"]
+[node name="PromptLabel" type="Label" parent="SeedPanel/Center/Panel/VBox"]
 custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 13 )
 text = "New game from seed"
 align = 1
 
-[node name="SeedInput" type="LineEdit" parent="SeedPanel/Center/VBox"]
+[node name="SeedInput" type="LineEdit" parent="SeedPanel/Center/Panel/VBox"]
 rect_min_size = Vector2( 320, 48 )
 custom_fonts/font = ExtResource( 14 )
 placeholder_text = "seed number"
 
-[node name="Buttons" type="HBoxContainer" parent="SeedPanel/Center/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="SeedPanel/Center/Panel/VBox"]
 custom_constants/separation = 16
 alignment = 1
 
-[node name="DealButton" type="Button" parent="SeedPanel/Center/VBox/Buttons"]
+[node name="DealButton" type="Button" parent="SeedPanel/Center/Panel/VBox/Buttons"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Deal"
 
-[node name="CancelButton" type="Button" parent="SeedPanel/Center/VBox/Buttons"]
+[node name="CancelButton" type="Button" parent="SeedPanel/Center/Panel/VBox/Buttons"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Cancel"
 
 [node name="SettingsPanel" type="ColorRect" parent="."]
@@ -302,63 +373,161 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color( 0, 0, 0, 0.72 )
 
-[node name="Center" type="CenterContainer" parent="SettingsPanel"]
+[node name="Scroll" type="ScrollContainer" parent="SettingsPanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+scroll_horizontal_enabled = false
+script = ExtResource( 25 )
 
-[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Center"]
+[node name="Center" type="CenterContainer" parent="SettingsPanel/Scroll"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="SettingsPanel/Scroll/Center"]
+custom_styles/panel = SubResource( 25 )
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Scroll/Center/Panel"]
 margin_left = 505.0
 margin_top = 93.0
 margin_right = 775.0
 margin_bottom = 706.0
 custom_constants/separation = 18
 
-[node name="TitleLabel" type="Label" parent="SettingsPanel/Center/VBox"]
+[node name="TitleLabel" type="Label" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
 custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 13 )
 text = "Settings"
 align = 1
 
-[node name="DragToggle" type="CheckButton" parent="SettingsPanel/Center/VBox"]
+[node name="DragToggle" type="CheckButton" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Drag cards to move"
 
-[node name="AutoRevealToggle" type="CheckButton" parent="SettingsPanel/Center/VBox"]
+[node name="AutoRevealToggle" type="CheckButton" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Auto-reveal cards"
 
-[node name="CardBackLabel" type="Label" parent="SettingsPanel/Center/VBox"]
+[node name="CardBackButton" type="Button" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Card back"
 
-[node name="CardBackOption" type="OptionButton" parent="SettingsPanel/Center/VBox"]
-custom_fonts/font = ExtResource( 15 )
+[node name="Separator" type="HSeparator" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
 
-[node name="Separator" type="HSeparator" parent="SettingsPanel/Center/VBox"]
-
-[node name="SeedButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="SeedButton" type="Button" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "New game from seed"
 
-[node name="MenuBackButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="ExitButton" type="Button" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
-text = "Menu"
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
+text = "Exit"
 
-[node name="DebugLabel" type="Label" parent="SettingsPanel/Center/VBox"]
+[node name="DebugLabel" type="Label" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Debug"
 align = 1
 
-[node name="AutoplayButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="AutoplayButton" type="Button" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Autoplay"
 
-[node name="ForceEndgameButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="ForceEndgameButton" type="Button" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Force end game"
 
-[node name="CloseButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="CloseButton" type="Button" parent="SettingsPanel/Scroll/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
 custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
+text = "Close"
+
+[node name="CardBackPanel" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color( 0, 0, 0, 0.72 )
+
+[node name="Center" type="CenterContainer" parent="CardBackPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="CardBackPanel/Center"]
+custom_styles/panel = SubResource( 25 )
+
+[node name="VBox" type="VBoxContainer" parent="CardBackPanel/Center/Panel"]
+custom_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="CardBackPanel/Center/Panel/VBox"]
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_fonts/font = ExtResource( 13 )
+text = "Card back"
+align = 1
+
+[node name="Grid" type="GridContainer" parent="CardBackPanel/Center/Panel/VBox"]
+columns = 4
+
+[node name="CloseButton" type="Button" parent="CardBackPanel/Center/Panel/VBox"]
+custom_colors/font_color_disabled = Color( 0.7, 0.66, 0.58, 0.6 )
+custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
+custom_colors/font_color_hover = Color( 1, 1, 1, 1 )
+custom_fonts/font = ExtResource( 15 )
+custom_styles/hover = SubResource( 3 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/disabled = SubResource( 8 )
+custom_styles/normal = SubResource( 2 )
 text = "Close"
 
 [node name="AutoplayTimer" type="Timer" parent="."]

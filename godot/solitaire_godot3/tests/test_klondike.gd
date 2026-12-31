@@ -207,9 +207,9 @@ func _run() -> void:
 		main.get_node_or_null("VBox/BoardArea/MenuColumn/AutoplayButton") == null,
 		"autoplay does not sit in the menu column"
 	)
-	var debug_autoplay: Button = settings_panel.get_node("Center/VBox/AutoplayButton")
+	var debug_autoplay: Button = settings_panel.get_node("Scroll/Center/Panel/VBox/AutoplayButton")
 	_check(debug_autoplay != null, "autoplay moved into the settings popup")
-	var endgame_button: Button = settings_panel.get_node("Center/VBox/ForceEndgameButton")
+	var endgame_button: Button = settings_panel.get_node("Scroll/Center/Panel/VBox/ForceEndgameButton")
 	_check(endgame_button != null, "Force end game present in the settings popup")
 	settings_button.emit_signal("pressed")
 	_check(settings_panel.visible, "settings popup opens from the menu column")
@@ -243,10 +243,10 @@ func _run() -> void:
 	_check(top_bar is HFlowContainer, "top bar is an HFlowContainer so it wraps")
 	var new_game_btn: Button = main.get_node("VBox/BoardArea/MenuColumn/NewGameButton")
 	var moves_lbl: Label = main.get_node("VBox/TopBar/MovesLabel")
-	var deal_btn: Button = main.get_node("SeedPanel/Center/VBox/Buttons/DealButton")
-	var seed_edit: LineEdit = main.get_node("SeedPanel/Center/VBox/SeedInput")
-	var card_back_picker: OptionButton = main.get_node("SettingsPanel/Center/VBox/CardBackOption")
-	var drag_tgl: CheckButton = main.get_node("SettingsPanel/Center/VBox/DragToggle")
+	var deal_btn: Button = main.get_node("SeedPanel/Center/Panel/VBox/Buttons/DealButton")
+	var seed_edit: LineEdit = main.get_node("SeedPanel/Center/Panel/VBox/SeedInput")
+	var card_back_picker: Button = main.get_node("SettingsPanel/Scroll/Center/Panel/VBox/CardBackButton")
+	var drag_tgl: CheckButton = main.get_node("SettingsPanel/Scroll/Center/Panel/VBox/DragToggle")
 	var desktop_font: DynamicFont = new_game_btn.get_font("font") as DynamicFont
 	_check(desktop_font != null and desktop_font.size == 18, "desktop menu buttons stay small")
 	main._apply_touch_ui()
@@ -263,6 +263,8 @@ func _run() -> void:
 	_check(deal_btn.rect_min_size.y >= tap_min, "touch UI grows the seed popup buttons")
 	_check(card_back_picker.rect_min_size.y >= tap_min, "touch UI grows the settings option picker")
 	_check(drag_tgl.rect_min_size.y >= tap_min, "touch UI grows the settings toggles")
+	var settings_scroll: ScrollContainer = main.get_node("SettingsPanel/Scroll")
+	_check(settings_scroll.get_script() != null, "settings scroll has the touch drag-scroll script")
 	_check(seed_edit.rect_min_size.y >= tap_min, "touch UI grows the seed input")
 	_check(seed_edit.rect_min_size.x == 320.0, "seed input keeps its width")
 	var grown_size: int = (new_game_btn.get_font("font") as DynamicFont).size

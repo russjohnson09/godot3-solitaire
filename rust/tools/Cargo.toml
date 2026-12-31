@@ -3,6 +3,10 @@ name = "solitaire-tools"
 version = "0.1.0"
 edition = "2021"
 
+[dependencies]
+qrcode = "0.14"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
 [lints.rust]
 unsafe_code = "warn"
 
