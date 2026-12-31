@@ -12,10 +12,10 @@ looks right. Three capture paths, same underlying tool:
 | CI | `visual.yml` runs the script inside `Dockerfile.visual` | same committed dirs | Diffing PR output against baselines |
 
 The capture tool is `tools/capture_klondike_screenshots.tscn`: it
-instances the real `klondike/board.tscn`, drives it through seven
+instances the real `klondike/board.tscn`, drives it through eight
 seeded states (new game, settings open, card-back picker, settings
-scrolled to the bottom, in-progress, auto-check offered, game-over;
-`KLONDIKE_SCREENSHOT_SEED`, default 1) and writes
+scrolled to the bottom, in-progress, auto-check offered, win-bounce
+mid-cascade, game-over; `KLONDIKE_SCREENSHOT_SEED`, default 1) and writes
 `NN-name.png` per state via `Image.save_png()`. `capture-screenshots.sh`
 runs it three times - desktop 1280x800, the reference phone
 2400x1080 with `KLONDIKE_TOUCH_UI=1` + `KLONDIKE_SAFE_INSETS`, and the
@@ -118,3 +118,9 @@ meaningful layout/content change does not.
   kill leftover `Godot_v3.6*` processes before retrying.
 - **Windows GUI binary drops `print()`** - capture progress also goes
   to `user://capture-progress.log` when stdout is empty.
+- **The win cascade is deterministic only via `manual` +
+  `advance()`.** The bounce sim steps fixed 1/60s ticks; setting
+  `WinBounce.manual` before triggering the win freezes wall-clock
+  stepping so `advance(N)` produces a reproducible trail (the RNG is
+  seeded from the deal seed). A plain run lets `_process` feed real
+  deltas instead.

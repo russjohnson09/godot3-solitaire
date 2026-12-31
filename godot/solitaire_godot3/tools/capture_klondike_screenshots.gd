@@ -33,8 +33,11 @@ extends Node
 ##                          fourth button offered
 ##                          (debug_one_move_from_auto_finish() plus
 ##                          the last waste placement)
-##   07-game-over.png   -- the win overlay, reached by pressing the
-##                          offered Auto check button
+##   07-win-bounce.png  -- a fixed-step slice of the bouncing-cards
+##                          win celebration (manual stepping keeps
+##                          the trails deterministic)
+##   08-game-over.png   -- the win overlay after skipping the rest
+##                          of the cascade
 ##
 ## Needs a real renderer: under --headless the dummy driver returns
 ## empty viewport images, so captures must run under Xvfb (or a real
@@ -223,14 +226,30 @@ func _run() -> void:
 	yield(_settle(), "completed")
 	_capture("06-auto-check.png")
 
-	# 07: the win overlay. Pressing the offered Auto check sweeps
-	# every card to the foundations and fires game_over, which the
-	# board shows as the GameOver panel.
+	# 07: the win celebration. Pressing the offered Auto check sweeps
+	# every card to the foundations and fires game_over; the board
+	# answers with the bouncing-cards cascade. Setting manual before
+	# pressing freezes wall-clock stepping, then advance() produces a
+	# deterministic mid-cascade frame (same seed + same step count =
+	# same trails).
+	var bounce: Control = board.get_node("WinBounce")
+	bounce.manual = true
 	var auto_button: Button = board.get_node(
 		"VBox/BoardArea/MenuColumn/AutoCheckButton")
 	auto_button.emit_signal("pressed")
+	# The board defers the cascade start to idle time (it re-enters
+	# the core to read the foundations), so settle first to let
+	# begin() run, then advance the deterministic slice.
 	yield(_settle(), "completed")
-	_capture("07-game-over.png")
+	bounce.advance(300)
+	yield(_settle(), "completed")
+	_capture("07-win-bounce.png")
+
+	# 08: skipping the rest of the cascade reveals the win overlay
+	# with the accumulated trail still painted behind it.
+	bounce.skip()
+	yield(_settle(), "completed")
+	_capture("08-game-over.png")
 
 	if failures > 0:
 		push_error("capture_klondike_screenshots: %d capture(s) failed" % failures)

@@ -76,7 +76,8 @@ are relative to this file.
 | Settings scrolled | [04](../../godot/solitaire_godot3/screenshots/klondike/04-settings-scrolled.png) | [04](../../godot/solitaire_godot3/screenshots/phone/04-settings-scrolled.png) | [04](../../godot/solitaire_godot3/screenshots/gamehat/04-settings-scrolled.png) |
 | In progress | [05](../../godot/solitaire_godot3/screenshots/klondike/05-in-progress.png) | [05](../../godot/solitaire_godot3/screenshots/phone/05-in-progress.png) | [05](../../godot/solitaire_godot3/screenshots/gamehat/05-in-progress.png) |
 | Auto check offered | [06](../../godot/solitaire_godot3/screenshots/klondike/06-auto-check.png) | [06](../../godot/solitaire_godot3/screenshots/phone/06-auto-check.png) | [06](../../godot/solitaire_godot3/screenshots/gamehat/06-auto-check.png) |
-| Game over | [07](../../godot/solitaire_godot3/screenshots/klondike/07-game-over.png) | [07](../../godot/solitaire_godot3/screenshots/phone/07-game-over.png) | [07](../../godot/solitaire_godot3/screenshots/gamehat/07-game-over.png) |
+| Win cascade | [07](../../godot/solitaire_godot3/screenshots/klondike/07-win-bounce.png) | [07](../../godot/solitaire_godot3/screenshots/phone/07-win-bounce.png) | [07](../../godot/solitaire_godot3/screenshots/gamehat/07-win-bounce.png) |
+| Game over | [08](../../godot/solitaire_godot3/screenshots/klondike/08-game-over.png) | [08](../../godot/solitaire_godot3/screenshots/phone/08-game-over.png) | [08](../../godot/solitaire_godot3/screenshots/gamehat/08-game-over.png) |
 
 ## Phone screenshots
 
@@ -108,6 +109,10 @@ problems show up first.
 
 <img src="../../godot/solitaire_godot3/screenshots/phone/06-auto-check.png" width="640" alt="Auto check offered">
 
-### 07 - Game over
+### 07 - Win cascade
 
-<img src="../../godot/solitaire_godot3/screenshots/phone/07-game-over.png" width="640" alt="Game over">
+<img src="../../godot/solitaire_godot3/screenshots/phone/07-win-bounce.png" width="640" alt="Win cascade">
+
+### 08 - Game over
+
+<img src="../../godot/solitaire_godot3/screenshots/phone/08-game-over.png" width="640" alt="Game over">

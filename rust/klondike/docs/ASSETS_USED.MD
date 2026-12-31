@@ -78,14 +78,26 @@ card texture - `Back01.svg` by default, chosen by the board's Settings
 | `Back06.svg` | <https://upload.wikimedia.org/wikipedia/commons/6/6f/Back06.svg> | CC0 |
 | `Back07.svg` | <https://upload.wikimedia.org/wikipedia/commons/8/89/Back07.svg> | CC0 |
 | `Back08.svg` | <https://upload.wikimedia.org/wikipedia/commons/8/8e/Back08.svg> | CC0 |
+| `Back09.svg` | <https://upload.wikimedia.org/wikipedia/commons/a/ab/Back09.svg> | CC0 |
+| `Back10.svg` | <https://upload.wikimedia.org/wikipedia/commons/1/11/Back10.svg> | CC0 |
 
 These files live in `godot/solitaire_godot3/assets/cards/` inside the solitaire_godot3 Godot 3 project (`res://assets/cards/`).
 
-Additional OpenClipart card backs (Back09.svg-Back10.svg) are available in
-the same Wikimedia Commons category
-(<https://commons.wikimedia.org/wiki/Category:OpenClipart_playing_card_backs>)
-but have not been downloaded yet - add their rows here and the SVGs to
-`godot/solitaire_godot3/assets/cards/` to complete the set.
+### Generated scene backs
+
+`Back11.svg` and `Back12.svg` are generated locally by
+`python scripts/generate-card-backs.py` rather than downloaded - the
+Win95-style "wallpaper" backs the OpenClipart set lacks:
+
+- `Back11.svg` - fish tank: Kenney Fish Pack sprites (CC0, vendored
+  under `assets/cards/back_src/kenney_fish/` - see
+  `docs/assets/used/KENNEY_FISH_PACK.MD`) over a procedural water
+  gradient. CC0.
+- `Back12.svg` - retro sunset: procedural SVG shapes only. CC0.
+
+Re-run the script after editing a scene or adding `back_src` sprites,
+then commit the SVG plus an `.svg.import` sidecar copied from an
+existing back (the `.stex` name is `md5("res://assets/cards/<name>")`).
 
 ## Alternative Card Front Deck
 
