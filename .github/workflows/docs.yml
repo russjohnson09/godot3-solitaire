@@ -1,17 +1,13 @@
 name: Docs
 
 # Dead-link check for markdown docs: every relative link/image ref
-# must resolve to a real file. Cheap enough to run on every docs
-# change; keep it out of the slow jobs.
+# must resolve to a real file. Runs on every PR (not just docs
+# changes - a screenshot rename in a code PR can break doc links
+# too) because branch protection requires this check; a
+# path-filtered required check never reports and blocks merges.
 
 on:
   pull_request:
-    paths:
-      - 'docs/**'
-      - '**.md'
-      - '**.MD'
-      - 'scripts/check-doc-links.sh'
-      - '.github/workflows/docs.yml'
   push:
     branches: [main]
     paths:

@@ -56,6 +56,15 @@ a single-target local pass is seconds). Once the phone shots look
 right, run `capture-screenshots-docker.sh` to confirm all three
 targets in the pinned image and commit the result.
 
+## Captured stamps
+
+The script writes fixed watermark stamps before every run:
+`version.txt`=`1.0.0`, `release_date.txt`=`2027-01-01`. Both files
+are generated at export time (untracked; a plain run shows `dev`),
+so without the fixed values a baseline would pick up whatever stamp
+happened to be in the checkout and the diff would break on a string
+that is not a UI change.
+
 ## Why local output is not a baseline
 
 Even with the same scene and seed, PNGs differ across machines: GPU

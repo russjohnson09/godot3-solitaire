@@ -1,12 +1,13 @@
 name: Release
 
-# On every merge to main: read godot/solitaire_godot3/version.txt,
-# create tag v<version> + a GitHub release carrying all five export
-# presets. The same version.txt drives the Android version/name and
-# the in-game watermark, so tag, APK and UI always agree.
-#
-# Releasing = bump version.txt in the PR (release.yml refuses to
-# retag an existing version).
+# On every merge to main: take the latest remote v* tag, bump the
+# patch, and create the new tag + a GitHub release carrying all
+# five export presets - so every merge releases; real errors still
+# fail the workflow. The resolved version flows into the export
+# job, which stamps version.txt/release_date.txt (both generated,
+# never committed) so tag, APK version/name and the in-game
+# watermark agree. To raise the floor (e.g. a 1.1.0 milestone),
+# push a v* tag by hand.
 
 on:
   push:
@@ -33,14 +34,22 @@ jobs:
       - id: read
         run: |
           set -euo pipefail
-          version="$(tr -d '[:space:]' < godot/solitaire_godot3/version.txt)"
+          # Tags are the single source of truth (version.txt is
+          # generated at export, not committed). Latest remote v*
+          # tag wins; bump its patch. No tags yet -> start at 1.0.0.
+          version="$(
+            git ls-remote --tags origin 'refs/tags/v*' \
+              | sed 's|.*/refs/tags/v||' \
+              | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
+              | sort -V | tail -1 || true
+          )"
+          if [ -z "$version" ]; then
+            version="0.0.0"
+          fi
+          IFS=. read -r major minor patch <<< "$version"
+          version="$major.$minor.$((patch + 1))"
           tag="v$version"
           release_date="$(date +%F)"
-          # Tags live on the remote, not in the shallow checkout.
-          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
-            echo "::error::tag $tag already exists - bump godot/solitaire_godot3/version.txt to cut a new release"
-            exit 1
-          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "release_date=$release_date" >> "$GITHUB_OUTPUT"
@@ -52,6 +61,7 @@ jobs:
     secrets: inherit
     with:
       release_date: ${{ needs.version.outputs.release_date }}
+      version: ${{ needs.version.outputs.version }}
 
   release:
     name: Tag + publish GitHub release

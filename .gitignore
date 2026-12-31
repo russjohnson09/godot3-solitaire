@@ -26,3 +26,9 @@ godot/solitaire_godot3/screenshots/local/
 
 # Local agent/CI watch logs - visibility only, never commit
 logs/
+
+# Generated at export time by the release/export jobs (version from
+# the git tag, date from the build) - never commit, local runs show
+# "dev".
+godot/solitaire_godot3/version.txt
+godot/solitaire_godot3/release_date.txt
