@@ -17,6 +17,11 @@ on:
         required: false
         default: "dev"
         type: string
+      version:
+        description: "Version override (release auto-bump); empty = read version.txt"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -153,7 +158,13 @@ jobs:
         run: |
           set -euo pipefail
           cd godot/solitaire_godot3
-          version="$(tr -d '[:space:]' < version.txt)"
+          version="${{ inputs.version }}"
+          if [ -z "$version" ]; then
+            version="$(tr -d '[:space:]' < version.txt)"
+          fi
+          # Write the resolved version back so the runtime watermark
+          # (board.gd reads res://version.txt) agrees with the tag.
+          echo "$version" > version.txt
           sed -i 's|^version/name=".*"|version/name="'"$version"'"|' export_presets.cfg
           echo "${{ inputs.release_date }}" > release_date.txt
 

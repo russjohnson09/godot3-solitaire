@@ -29,7 +29,7 @@ problem.
 | --- | --- | --- |
 | `Rust tests and clippy` | `rust-checks.yml` | Runs only when the change filter detects `rust/` or GDNative changes; informational |
 | `Publish visual-diff image` | `visual.yml` | Main-push only; publishes `ghcr.io/.../visual:latest` (see `GHCR_VISUAL_IMAGE.MD`) |
-| `Resolve release version` | `release.yml` | Main-push only; reads `version.txt`, skips the release when tag `v<version>` already exists - bump `version.txt` in the PR to cut a release |
+| `Resolve release version` | `release.yml` | Main-push only; reads `version.txt` and auto-bumps the patch until a free tag is found, so every merge releases. The resolved version flows into the export job so tag, APK version/name and the in-game watermark agree. Bump `version.txt` in the PR to set the floor |
 
 ## Agent-facing rules
 

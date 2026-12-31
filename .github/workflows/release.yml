@@ -1,13 +1,11 @@
 name: Release
 
-# On every merge to main: read godot/solitaire_godot3/version.txt;
-# if tag v<version> doesn't exist yet, create it plus a GitHub
-# release carrying all five export presets. The same version.txt
-# drives the Android version/name and the in-game watermark, so
-# tag, APK and UI always agree.
-#
-# Releasing = bump version.txt in the PR; merges without a bump
-# skip the release instead of failing.
+# On every merge to main: read godot/solitaire_godot3/version.txt,
+# create tag v<version> + a GitHub release carrying all five export
+# presets. When the tag already exists the patch is bumped until a
+# free one is found, so every merge releases; real errors still
+# fail the workflow. The resolved version flows into the export
+# job so tag, APK version/name and the in-game watermark agree.
 
 on:
   push:
@@ -29,41 +27,37 @@ jobs:
       version: ${{ steps.read.outputs.version }}
       tag: ${{ steps.read.outputs.tag }}
       release_date: ${{ steps.read.outputs.release_date }}
-      released: ${{ steps.read.outputs.released }}
     steps:
       - uses: actions/checkout@v6
       - id: read
         run: |
           set -euo pipefail
           version="$(tr -d '[:space:]' < godot/solitaire_godot3/version.txt)"
+          # Every merge releases: bump the patch until a tag that
+          # doesn't exist on the remote is found. Tags live on the
+          # remote, not in the shallow checkout.
+          while git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; do
+            IFS=. read -r major minor patch <<< "$version"
+            version="$major.$minor.$((patch + 1))"
+          done
           tag="v$version"
           release_date="$(date +%F)"
-          # Tags live on the remote, not in the shallow checkout. An
-          # existing tag means no version bump this merge - skip the
-          # release rather than fail.
-          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
-            echo "tag $tag already exists - skipping release"
-            echo "released=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "release_date=$release_date" >> "$GITHUB_OUTPUT"
-          echo "released=true" >> "$GITHUB_OUTPUT"
 
   exports:
     name: Export all presets
     needs: version
-    if: needs.version.outputs.released == 'true'
     uses: ./.github/workflows/export-all.yml
     secrets: inherit
     with:
       release_date: ${{ needs.version.outputs.release_date }}
+      version: ${{ needs.version.outputs.version }}
 
   release:
     name: Tag + publish GitHub release
     needs: [version, exports]
-    if: needs.version.outputs.released == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
