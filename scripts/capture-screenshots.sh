@@ -50,6 +50,11 @@ fi
 HAS_XVFB=0
 command -v xvfb-run >/dev/null 2>&1 && HAS_XVFB=1
 
+# llvmpipe tiles rasterization across threads and a few edge pixels
+# can land differently run-to-run; single-threaded rendering is
+# byte-stable, which is what the baseline diff requires.
+export LP_NUM_THREADS=1
+
 # run_capture <xvfb screen WxHxD> <env assignments...>
 run_capture() {
     screen="$1"; shift

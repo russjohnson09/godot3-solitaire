@@ -67,6 +67,21 @@ meaningful. A native run is for looking at, never for committing -
 `screenshots/local/` is gitignored to make that hard to do by
 accident. See `GHCR_VISUAL_IMAGE.MD` for the image-publish flow.
 
+### llvmpipe edge-pixel drift
+
+Even inside the pinned image, captures are not perfectly
+reproducible unless `LP_NUM_THREADS=1` is set
+(`capture-screenshots.sh` exports it). llvmpipe parallelizes
+rasterization across threads by binning screen tiles; with multiple
+threads a handful of edge pixels (anti-aliased glyph/card borders)
+can land differently between two runs of the *same* binary on the
+*same* image. Observed magnitude: 1-2 differing pixels in a 2400x1080
+frame, always on edge pixels - which is enough to fail the
+byte-exact `git diff` gate. Forcing one thread removes the
+scheduling variance entirely. The cost is slower rendering, which
+does not matter for a handful of still captures; do not set it on
+interactive runs.
+
 ## Gotchas
 
 - **No `--rendering-driver` flag.** The Windows Godot 3.6 build is
