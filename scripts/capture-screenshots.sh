@@ -26,7 +26,7 @@ xvfb-run -a timeout -k 10 120 godot -e --no-window --path . || [ $? -eq 124 ]
 [ -n "$(ls -A .import)" ]
 
 xvfb-run -a -s "-screen 0 1480x1000x24" godot \
-    --rendering-driver opengl3 --audio-driver Dummy \
+    --audio-driver Dummy \
     --resolution 1280x800 --path . \
     res://tools/capture_klondike_screenshots.tscn
 
@@ -37,7 +37,7 @@ xvfb-run -a -s "-screen 0 2600x1200x24" \
         KLONDIKE_SCREENSHOT_DIR=res://screenshots/phone \
         KLONDIKE_TOUCH_UI=1 \
         KLONDIKE_SAFE_INSETS=105,0,0,60 \
-    godot --rendering-driver opengl3 --audio-driver Dummy \
+    godot --audio-driver Dummy \
     --resolution 2400x1080 --path . \
     res://tools/capture_klondike_screenshots.tscn
 
@@ -45,6 +45,6 @@ xvfb-run -a -s "-screen 0 2600x1200x24" \
 xvfb-run -a -s "-screen 0 680x500x24" \
     env KLONDIKE_SCREENSHOT_SIZE=480x320 \
         KLONDIKE_SCREENSHOT_DIR=res://screenshots/gamehat \
-    godot --rendering-driver opengl3 --audio-driver Dummy \
+    godot --audio-driver Dummy \
     --resolution 480x320 --path . \
     res://tools/capture_klondike_screenshots.tscn
