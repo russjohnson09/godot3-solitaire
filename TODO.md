@@ -1,6 +1,29 @@
 # TODO
 
+<!--
+Format for new items (see AGENTS.md "TODO items"):
+
+  ## <Short title>
+
+  > Prompt: "<the user's original prompt, verbatim>"
+
+  <context, design notes, acceptance criteria>
+
+- Record the original prompt verbatim alongside every item - it is
+  the intent and the acceptance criteria.
+- Commit the TODO addition immediately, on whatever branch it was
+  discussed.
+- Remove the item (not just check it off) when complete, in the
+  commit that completes it.
+-->
+
 ## Refactor prep: testing before restructuring
+
+> Prompt: "there is going to probably be some major code
+> refactoring but before that I want to get testing in place. A lot
+> of these changes should result in no formatting or behavioral
+> changes and are just there to make the code maintainable. So put
+> that in as a TODO item in the repo."
 
 A major code refactor is planned. Before it starts, the safety net
 has to be in place: the refactor must produce **no formatting or
@@ -21,6 +44,10 @@ Refactor work should land in small commits so a baseline or test
 diff can be bisected to the step that introduced it.
 
 ## Export image for `export-all.yml` (deferred)
+
+> Prompt: "export all presets shouldn't use the same image but it
+> should probably use a new image to speed things up? ... Add it as
+> a todo but not right this moment."
 
 Same pattern as `Dockerfile.visual`: a pinned
 `ghcr.io/russjohnson09/godot3-solitaire/export:latest` image with the
