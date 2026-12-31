@@ -223,17 +223,18 @@ ported), all registered by a single `init` in `src/lib.rs` into one
   headless scripts. PRs also run `.github/workflows/build.yml`:
   these tests under xvfb plus a real export of every preset
   (artifacts uploaded as `exports`).
-- **Versioning + releases**: `version.txt` is the single version
-  source of truth - the release workflow derives the git tag
-  (`v<version>`), syncs the Android `version/name` from it, and
-  board.gd reads it for the bottom-left watermark.
-  `release_date.txt` stays `dev` in the repo; the release export
-  stamps it with the release date. Cutting a release = bump
-  `version.txt` in the PR; `release.yml` on merge to main exports
-  all presets and publishes a tagged GitHub release with them
-  (it fails loudly if the tag already exists). The actual export
-  job lives in reusable `export-all.yml`, shared by `build.yml`
-  (PRs) and `release.yml` (main).
+- **Versioning + releases**: git tags are the single version
+  source of truth - `release.yml` on merge to main takes the
+  latest remote `v*` tag, bumps the patch, exports all presets and
+  publishes a tagged GitHub release with them (every merge
+  releases; a real failure still fails). `version.txt` and
+  `release_date.txt` are **generated at export time**, never
+  committed - `export-all.yml` stamps them into the checkout so the
+  APK `version/name`+`version/code` and board.gd's bottom-left
+  watermark agree with the tag; local runs show `dev`. To raise
+  the floor (e.g. a `1.1.0` milestone) push a `v*` tag by hand.
+  The actual export job lives in reusable `export-all.yml`, shared
+  by `build.yml` (PRs) and `release.yml` (main).
 - **Screenshots**: `tools/capture_klondike_screenshots.tscn` renders
   the board through seven seeded states (new game, settings open,
   card-back picker, settings scrolled to the bottom, in-progress,

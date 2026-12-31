@@ -31,6 +31,13 @@ fi
 BASE=res://screenshots
 [ "$LOCAL" = "1" ] && BASE=res://screenshots/local
 
+# Fixed watermark stamps for captures: version.txt/release_date.txt
+# are generated at export time (untracked, "dev" locally), so without
+# these the baseline diff breaks whenever a real build's stamps leak
+# into a capture - or renders a different string per machine.
+echo "1.0.0" > version.txt
+echo "2027-01-01" > release_date.txt
+
 # The board scene loads KlondikeCore via the gdnlib - the lib must
 # exist before the editor scan and the capture. The pinned
 # Dockerfile.visual image has no Rust toolchain: visual.yml builds
