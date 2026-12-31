@@ -17,13 +17,16 @@ extends Node
 ##   01-new-game.png    -- fresh deal of seed KLONDIKE_SCREENSHOT_SEED
 ##                          (default 1): stock/waste, empty
 ##                          foundations, seven tableau piles
-##   02-in-progress.png -- after three stock draws, with the waste
+##   02-settings.png    -- the settings overlay over the fresh deal;
+##                          the controls column scrolls when it
+##                          outgrows the screen (touch fonts)
+##   03-in-progress.png -- after three stock draws, with the waste
 ##                          top card picked (selection highlight)
-##   03-auto-check.png  -- the open endgame with the menu column's
+##   04-auto-check.png  -- the open endgame with the menu column's
 ##                          fourth button offered
 ##                          (debug_one_move_from_auto_finish() plus
 ##                          the last waste placement)
-##   04-game-over.png   -- the win overlay, reached by pressing the
+##   05-game-over.png   -- the win overlay, reached by pressing the
 ##                          offered Auto check button
 ##
 ## Needs a real renderer: under --headless the dummy driver returns
@@ -156,32 +159,46 @@ func _run() -> void:
 	yield(_settle(), "completed")
 	_capture("01-new-game.png")
 
-	# 02: a few stock draws, then pick the waste top card so the
+	# 02: the settings overlay over the fresh deal. The controls
+	# column sits in a ScrollContainer so grown touch fonts (the
+	# phone target) keep every option reachable; this shot is the
+	# regression check for that.
+	var settings_button: Button = board.get_node(
+		"VBox/BoardArea/MenuColumn/SettingsButton")
+	settings_button.emit_signal("pressed")
+	yield(_settle(), "completed")
+	_capture("02-settings.png")
+	var close_button: Button = board.get_node(
+		"SettingsPanel/Scroll/Center/VBox/CloseButton")
+	close_button.emit_signal("pressed")
+	yield(_settle(), "completed")
+
+	# 03: a few stock draws, then pick the waste top card so the
 	# shot shows the waste fan plus the selection highlight --
 	# the most layout-sensitive elements after the tableau.
 	for i in range(3):
 		core.click_stock()
 	core.pick_waste()
 	yield(_settle(), "completed")
-	_capture("02-in-progress.png")
+	_capture("03-in-progress.png")
 
-	# 03: the Auto check offer. The debug endgame leaves one waste
+	# 04: the Auto check offer. The debug endgame leaves one waste
 	# card to place; dropping it on the tableau opens the endgame so
 	# the menu column shows its fourth button.
 	core.debug_one_move_from_auto_finish()
 	core.pick_waste()
 	core.drop_on_tableau(0)
 	yield(_settle(), "completed")
-	_capture("03-auto-check.png")
+	_capture("04-auto-check.png")
 
-	# 04: the win overlay. Pressing the offered Auto check sweeps
+	# 05: the win overlay. Pressing the offered Auto check sweeps
 	# every card to the foundations and fires game_over, which the
 	# board shows as the GameOver panel.
 	var auto_button: Button = board.get_node(
 		"VBox/BoardArea/MenuColumn/AutoCheckButton")
 	auto_button.emit_signal("pressed")
 	yield(_settle(), "completed")
-	_capture("04-game-over.png")
+	_capture("05-game-over.png")
 
 	if failures > 0:
 		push_error("capture_klondike_screenshots: %d capture(s) failed" % failures)
@@ -198,7 +215,18 @@ func _settle(frames: int = 6) -> void:
 		yield(get_tree(), "idle_frame")
 
 
+func _mark(stage: String) -> void:
+	# Windows GUI godot drops stdout - progress goes to a file so a
+	# hung capture still says where it stopped.
+	var f := File.new()
+	f.open("user://capture-progress.log", File.WRITE_READ)
+	f.seek_end()
+	f.store_line(stage)
+	f.close()
+
+
 func _capture(file_name: String) -> void:
+	_mark("capture %s: get_data" % file_name)
 	var image: Image = get_viewport().get_texture().get_data()
 	if image == null or image.is_empty():
 		push_error("capture_klondike_screenshots: empty viewport image for %s" % file_name)
@@ -213,6 +241,7 @@ func _capture(file_name: String) -> void:
 		failures += 1
 		return
 	print("capture_klondike_screenshots: saved %s (%dx%d)" % [file_name, image.get_width(), image.get_height()])
+	_mark("capture %s: saved" % file_name)
 
 
 func _file_exists(path: String) -> bool:

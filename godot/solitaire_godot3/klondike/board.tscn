@@ -302,62 +302,65 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color( 0, 0, 0, 0.72 )
 
-[node name="Center" type="CenterContainer" parent="SettingsPanel"]
+[node name="Scroll" type="ScrollContainer" parent="SettingsPanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+scroll_horizontal_enabled = false
 
-[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Center"]
+[node name="Center" type="CenterContainer" parent="SettingsPanel/Scroll"]
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Scroll/Center"]
 margin_left = 505.0
 margin_top = 93.0
 margin_right = 775.0
 margin_bottom = 706.0
 custom_constants/separation = 18
 
-[node name="TitleLabel" type="Label" parent="SettingsPanel/Center/VBox"]
+[node name="TitleLabel" type="Label" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_colors/font_color = Color( 0.941176, 0.862745, 0.705882, 1 )
 custom_fonts/font = ExtResource( 13 )
 text = "Settings"
 align = 1
 
-[node name="DragToggle" type="CheckButton" parent="SettingsPanel/Center/VBox"]
+[node name="DragToggle" type="CheckButton" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Drag cards to move"
 
-[node name="AutoRevealToggle" type="CheckButton" parent="SettingsPanel/Center/VBox"]
+[node name="AutoRevealToggle" type="CheckButton" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Auto-reveal cards"
 
-[node name="CardBackLabel" type="Label" parent="SettingsPanel/Center/VBox"]
+[node name="CardBackLabel" type="Label" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Card back"
 
-[node name="CardBackOption" type="OptionButton" parent="SettingsPanel/Center/VBox"]
+[node name="CardBackOption" type="OptionButton" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 
-[node name="Separator" type="HSeparator" parent="SettingsPanel/Center/VBox"]
+[node name="Separator" type="HSeparator" parent="SettingsPanel/Scroll/Center/VBox"]
 
-[node name="SeedButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="SeedButton" type="Button" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "New game from seed"
 
-[node name="MenuBackButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="MenuBackButton" type="Button" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Menu"
 
-[node name="DebugLabel" type="Label" parent="SettingsPanel/Center/VBox"]
+[node name="DebugLabel" type="Label" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Debug"
 align = 1
 
-[node name="AutoplayButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="AutoplayButton" type="Button" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Autoplay"
 
-[node name="ForceEndgameButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="ForceEndgameButton" type="Button" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Force end game"
 
-[node name="CloseButton" type="Button" parent="SettingsPanel/Center/VBox"]
+[node name="CloseButton" type="Button" parent="SettingsPanel/Scroll/Center/VBox"]
 custom_fonts/font = ExtResource( 15 )
 text = "Close"
 
